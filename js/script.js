@@ -529,6 +529,7 @@ preloadInvitationEnvelopeAssets();
                   <img
                     src="${profile.image}"
                     alt="Portrait of ${profile.fullName}"
+                    style="object-position: ${profile.objectPosition || "50% 50%"}"
                     loading="lazy"
                     decoding="async"
                   >
