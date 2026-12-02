@@ -7768,3 +7768,48 @@ html[data-wedding-theme="chinese-luxury"] .formal-invitation-person::after {
   }
 }
 
+
+
+/* =========================================
+   PERSONALIZED FORMAL INVITATION GREETING
+========================================= */
+
+.formal-invitation-guest-greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  margin: 0 auto 26px;
+  text-align: center;
+}
+
+.formal-invitation-guest-greeting span {
+  color: #9a6f59;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.2rem, 4vw, 1.5rem);
+  font-style: italic;
+  line-height: 1.15;
+}
+
+.formal-invitation-guest-greeting strong {
+  max-width: 100%;
+  color: #a52b2d;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 600;
+  line-height: 1.18;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .formal-invitation-guest-greeting {
+    margin-bottom: 22px;
+  }
+
+  .formal-invitation-guest-greeting strong {
+    font-size: clamp(1.35rem, 5.2vw, 1.7rem);
+  }
+}
+
