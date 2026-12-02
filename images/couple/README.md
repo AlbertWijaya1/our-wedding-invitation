@@ -14,3 +14,15 @@ Recommended photo: clear head-and-shoulders portrait, preferably at least 900 ×
 Until the files are added, the page shows a simple initial placeholder instead of a broken-image icon.
 
 Keep the file names and letter case exactly as written because GitHub Pages is case-sensitive.
+
+
+## Adjust the visible crop (without editing the photo)
+
+Each portrait has its own `objectPosition` setting in `data/scenes.js`:
+
+- `"50% 0%"` — align to the top (shows more of the top of the photo).
+- `"50% 50%"` — centre the crop.
+- `"50% 100%"` — align to the bottom.
+- The first number moves the crop left/right; the second moves it up/down.
+
+For small adjustments, change the second number a little at a time, for example `"50% 12%"` or `"50% 20%"`. Albert and Novia can use different values. These settings do not edit or reduce the original image.
