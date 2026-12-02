@@ -1172,7 +1172,7 @@ if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
         "July", "August", "September", "October", "November", "December"
       ];
 
-      const dateParts = String(reception.date || "").trim().split(/\\s+/);
+      const dateParts = String(reception.date || "").trim().split(" ");
       const day = Number.parseInt(dateParts[0], 10);
       const month = months.indexOf(dateParts[1]);
       const year = Number.parseInt(dateParts[2], 10);
@@ -1184,12 +1184,13 @@ if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
 
       const startDate = new Date(Date.UTC(year, month, day));
       const endDate = new Date(Date.UTC(year, month, day + 1));
-      const formatDate = (date) => date.toISOString().slice(0, 10).replace(/-/g, "");
+      const formatDate = (date) => date.toISOString().slice(0, 10).replaceAll("-", "");
       const escapeIcs = (value) => String(value || "")
-        .replace(/\\\\/g, "\\\\\\\\")
-        .replace(/\\r?\\n/g, "\\\\n")
-        .replace(/,/g, "\\\\,")
-        .replace(/;/g, "\\\\;");
+        .replaceAll("\\", "\\\\")
+        .replaceAll("\r", "")
+        .replaceAll("\n", "\\n")
+        .replaceAll(",", "\\,")
+        .replaceAll(";", "\\;");
 
       const location = [
         reception.venueName,
@@ -1197,12 +1198,12 @@ if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
       ].filter(Boolean).join(", ");
 
       const description = [
-        `Reception begins at ${reception.time} (Asia/Jakarta, WIB).`,
+        "Reception begins at " + reception.time + " (Asia/Jakarta, WIB).",
         "We look forward to celebrating with you.",
-        reception.mapsLink ? `Venue map: ${reception.mapsLink}` : ""
+        reception.mapsLink ? "Venue map: " + reception.mapsLink : ""
       ].filter(Boolean).join("\\n");
 
-      const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}/, "");
+      const stamp = new Date().toISOString().slice(0, 19).replaceAll("-", "").replaceAll(":", "") + "Z";
       const calendarLines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -1211,13 +1212,13 @@ if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
         "METHOD:PUBLISH",
         "BEGIN:VEVENT",
         "UID:albert-and-novia-wedding-reception-20270111@albertandnovia",
-        `DTSTAMP:${stamp}`,
-        `DTSTART;VALUE=DATE:${formatDate(startDate)}`,
-        `DTEND;VALUE=DATE:${formatDate(endDate)}`,
-        `SUMMARY:${escapeIcs("Albert & Novia - Wedding Reception (" + reception.time + ")")}`,
-        `DESCRIPTION:${escapeIcs(description)}`,
-        `LOCATION:${escapeIcs(location)}`,
-        reception.mapsLink ? `URL:${reception.mapsLink}` : "",
+        "DTSTAMP:" + stamp,
+        "DTSTART;VALUE=DATE:" + formatDate(startDate),
+        "DTEND;VALUE=DATE:" + formatDate(endDate),
+        "SUMMARY:" + escapeIcs("Albert & Novia - Wedding Reception (" + reception.time + ")"),
+        "DESCRIPTION:" + escapeIcs(description),
+        "LOCATION:" + escapeIcs(location),
+        reception.mapsLink ? "URL:" + reception.mapsLink : "",
         "STATUS:CONFIRMED",
         "TRANSP:TRANSPARENT",
         "END:VEVENT",
@@ -1225,7 +1226,7 @@ if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
       ].filter(Boolean);
 
       const calendarBlob = new Blob(
-        [calendarLines.join("\\r\\n") + "\\r\\n"],
+        [calendarLines.join("\r\n") + "\r\n"],
         { type: "text/calendar;charset=utf-8" }
       );
       const downloadUrl = URL.createObjectURL(calendarBlob);
