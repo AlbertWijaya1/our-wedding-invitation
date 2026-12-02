@@ -7659,19 +7659,20 @@ html[data-wedding-theme="chinese-luxury"] .formal-invitation-person::after {
 
 .couple-profile-photo-window img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  height: auto;
   max-width: none;
   max-height: none;
+  display: block;
   border: 0;
-  border-radius: 50%;
-  object-fit: cover;
+  border-radius: 0;
+  object-fit: contain;
   object-position: center;
-  transform: scale(var(--portrait-zoom, 1));
-  transform-origin: center center;
+  transform: translate(-50%, -50%);
   opacity: 0;
-  transition: opacity 420ms ease, transform 250ms ease;
+  transition: opacity 420ms ease;
 }
 
 .couple-profile-portrait.is-loaded .couple-profile-photo-window img {

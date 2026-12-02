@@ -530,7 +530,7 @@ preloadInvitationEnvelopeAssets();
                     <img
                       src="${profile.image}"
                       alt="Portrait of ${profile.fullName}"
-                      style="object-position: ${profile.objectPosition || "50% 50%"}; --portrait-zoom: ${profile.zoom || 1}"
+                      style="--portrait-move-x: ${profile.moveX ?? 0}%; --portrait-move-y: ${profile.moveY ?? 0}%; --portrait-zoom: ${profile.zoom ?? 1}"
                       loading="lazy"
                       decoding="async"
                     >
@@ -1139,16 +1139,56 @@ preloadInvitationEnvelopeAssets();
 app.appendChild(section);
 
 // Couple portraits are optional until the files are added to images/couple/.
-// Keep a graceful initials placeholder when a portrait has not been uploaded.
+// Fit the original image inside its circular window so movement adjusts the crop,
+// rather than dragging a square image away and exposing the dark frame background.
 section.querySelectorAll(".couple-profile-portrait img").forEach((image) => {
-  const frame = image.closest(".couple-profile-portrait");
-  const showPortrait = () => {
-    frame.classList.remove("is-missing");
-    frame.classList.add("is-loaded");
+  const portrait = image.closest(".couple-profile-portrait");
+  const photoWindow = image.closest(".couple-profile-photo-window");
+
+  const fitPortraitImage = () => {
+    if (!image.naturalWidth || !image.naturalHeight || !photoWindow) return;
+
+    const frameWidth = photoWindow.clientWidth;
+    const frameHeight = photoWindow.clientHeight;
+    if (!frameWidth || !frameHeight) return;
+
+    const moveX = Number.parseFloat(image.style.getPropertyValue("--portrait-move-x")) || 0;
+    const moveY = Number.parseFloat(image.style.getPropertyValue("--portrait-move-y")) || 0;
+    const requestedZoom = Math.max(
+      1,
+      Number.parseFloat(image.style.getPropertyValue("--portrait-zoom")) || 1
+    );
+
+    // Start with a cover-sized image that preserves its original aspect ratio.
+    const coverScale = Math.max(
+      frameWidth / image.naturalWidth,
+      frameHeight / image.naturalHeight
+    );
+    const baseWidth = image.naturalWidth * coverScale;
+    const baseHeight = image.naturalHeight * coverScale;
+
+    // Auto-add only enough coverage to prevent empty edges when the photo is moved.
+    const offsetX = (moveX / 100) * frameWidth;
+    const offsetY = (moveY / 100) * frameHeight;
+    const coverageZoomX = (frameWidth + 2 * Math.abs(offsetX)) / baseWidth;
+    const coverageZoomY = (frameHeight + 2 * Math.abs(offsetY)) / baseHeight;
+    const actualZoom = Math.max(requestedZoom, coverageZoomX, coverageZoomY);
+
+    image.style.width = `${baseWidth * actualZoom}px`;
+    image.style.height = `${baseHeight * actualZoom}px`;
+    image.style.left = `calc(50% + ${moveX}%)`;
+    image.style.top = `calc(50% + ${moveY}%)`;
   };
+
+  const showPortrait = () => {
+    fitPortraitImage();
+    portrait.classList.remove("is-missing");
+    portrait.classList.add("is-loaded");
+  };
+
   const showPlaceholder = () => {
-    frame.classList.remove("is-loaded");
-    frame.classList.add("is-missing");
+    portrait.classList.remove("is-loaded");
+    portrait.classList.add("is-missing");
   };
 
   image.addEventListener("load", showPortrait, { once: true });
@@ -1160,6 +1200,13 @@ section.querySelectorAll(".couple-profile-portrait img").forEach((image) => {
     } else {
       showPlaceholder();
     }
+  }
+
+  if ("ResizeObserver" in window) {
+    const portraitResizeObserver = new ResizeObserver(fitPortraitImage);
+    portraitResizeObserver.observe(photoWindow);
+  } else {
+    window.addEventListener("resize", fitPortraitImage, { passive: true });
   }
 });
 
