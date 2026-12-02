@@ -7813,3 +7813,288 @@ html[data-wedding-theme="chinese-luxury"] .formal-invitation-person::after {
   }
 }
 
+
+
+/* =========================================
+   WEDDING WISHES — PUBLIC MESSAGE WALL
+========================================= */
+
+.story-section[data-scene="weddingWishes"] {
+  min-height: 100vh;
+  padding: 78px 18px 100px;
+}
+
+.wedding-wishes-card {
+  width: min(100%, 820px);
+  margin: 0 auto;
+  padding: clamp(26px, 5vw, 52px);
+  border: 1px solid rgba(184, 137, 50, 0.32);
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.82), transparent 64%),
+    linear-gradient(145deg, rgba(255,253,247,0.93), rgba(246,237,222,0.9));
+  box-shadow:
+    inset 0 0 0 7px rgba(185,145,83,0.035),
+    0 18px 48px rgba(74,35,27,0.075);
+  text-align: center;
+}
+
+.wedding-wishes-card > h1 {
+  margin: 8px 0 0;
+  color: #762b29;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.8rem, 9vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.wedding-wishes-intro {
+  max-width: 520px;
+  margin: 12px auto 28px;
+  color: #896f5a;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.05rem, 3vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.wedding-wishes-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.wedding-wishes-form label {
+  margin-top: 8px;
+  color: #805d4c;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.wedding-wishes-form input[type="text"],
+.wedding-wishes-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid rgba(184,137,50,0.42);
+  border-radius: 12px;
+  outline: none;
+  background: rgba(255,255,255,0.68);
+  color: #572522;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.wedding-wishes-form input[type="text"] {
+  min-height: 48px;
+  padding: 11px 15px;
+}
+
+.wedding-wishes-form textarea {
+  min-height: 116px;
+  padding: 13px 15px;
+  resize: vertical;
+}
+
+.wedding-wishes-form input:focus,
+.wedding-wishes-form textarea:focus {
+  border-color: rgba(145,43,42,0.7);
+  box-shadow: 0 0 0 3px rgba(145,43,42,0.08);
+}
+
+.wedding-wishes-form input[readonly] {
+  background: rgba(241,229,208,0.6);
+  color: #762b29;
+}
+
+.wedding-wishes-form input::placeholder,
+.wedding-wishes-form textarea::placeholder {
+  color: rgba(87,37,34,0.42);
+}
+
+.wedding-wishes-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.wedding-wishes-character-count {
+  color: #9a826c;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+}
+
+.wedding-wishes-submit {
+  min-width: 160px;
+  min-height: 46px;
+  padding: 11px 24px;
+  border: 1px solid rgba(255,230,192,0.32);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #76191d 0%, #a9272c 58%, #c34443 100%);
+  color: #fff8eb;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 20px rgba(104,24,28,0.16);
+  cursor: pointer;
+}
+
+.wedding-wishes-submit:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.wedding-wishes-status {
+  min-height: 1.5em;
+  margin: 5px 0 0;
+  color: #8b705d;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.wedding-wishes-status.is-success {
+  color: #486447;
+  font-weight: 600;
+}
+
+.wedding-wishes-status.is-error {
+  color: #a52b2d;
+}
+
+.wedding-wishes-honeypot {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important;
+}
+
+.wedding-wishes-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  width: min(220px, 70%);
+  margin: 34px auto 30px;
+  color: #b68e4e;
+}
+
+.wedding-wishes-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(184,137,50,0.58));
+}
+
+.wedding-wishes-divider span:last-child {
+  background: linear-gradient(90deg, rgba(184,137,50,0.58), transparent);
+}
+
+.wedding-wishes-divider i {
+  font-size: 0.8rem;
+  font-style: normal;
+}
+
+.wedding-wishes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  text-align: left;
+}
+
+.wedding-wish-item {
+  padding: 20px 2px 22px;
+  border-bottom: 1px solid rgba(184,137,50,0.2);
+}
+
+.wedding-wish-item:first-child {
+  padding-top: 0;
+}
+
+.wedding-wish-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.wedding-wish-name {
+  margin: 0;
+  color: #486447;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.wedding-wish-date {
+  display: block;
+  margin-top: 5px;
+  color: #9a826c;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wedding-wish-message {
+  margin: 10px 0 0;
+  color: #66584e;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.wedding-wishes-empty {
+  margin: 0;
+  padding: 22px 8px;
+  color: #9a826c;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.1rem;
+  font-style: italic;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .story-section[data-scene="weddingWishes"] {
+    padding: 54px 14px 78px;
+  }
+
+  .wedding-wishes-card {
+    padding: 25px 20px 30px;
+  }
+
+  .wedding-wishes-form-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .wedding-wishes-submit {
+    width: 100%;
+  }
+
+  .wedding-wishes-item {
+    padding-top: 17px;
+    padding-bottom: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wedding-wishes-form input,
+  .wedding-wishes-form textarea {
+    transition-duration: 0.01ms !important;
+  }
+}
+
