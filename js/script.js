@@ -467,8 +467,17 @@ preloadInvitationEnvelopeAssets();
       section.dataset.scene = sceneName;
     if (scene.type === "formalInvitation") {
 
+      const invitedGuestName = getInvitedGuestName();
+
       section.innerHTML = `
         <div class="formal-invitation-card">
+          ${invitedGuestName ? `
+            <div class="formal-invitation-guest-greeting reveal-child delay-1">
+              <span>Dear,</span>
+              <strong>${invitedGuestName}</strong>
+            </div>
+          ` : ""}
+
           <p class="formal-invitation-family reveal-child delay-1">
             ${scene.smallText}
           </p>
