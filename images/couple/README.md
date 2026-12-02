@@ -35,3 +35,8 @@ zoom: 1.3
 The movement values are percentages of the photo frame. Use small changes such as 5 or 10. When zoom is 1.0, moving too far can reveal an empty edge; a little zoom gives the photo room to move while keeping the circle filled.
 
 Albert and Novia have separate values. You only need to change these three numbers; do not edit CSS or HTML.
+
+
+### Why the photo now stays inside the circle
+
+The website sizes the original photo to cover the circular window, then positions its centre using `moveX` and `moveY`. It automatically adds only the minimum extra zoom needed to avoid showing an empty edge while the photo is moved. The three settings remain the only ones you need to edit.
