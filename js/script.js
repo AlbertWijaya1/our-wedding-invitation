@@ -694,7 +694,7 @@ preloadInvitationEnvelopeAssets();
                 <span>ADD TO CALENDAR</span>
               </button>
               <p class="add-to-calendar-note">
-                Keep our special day close.
+                Open Google Calendar to save the date.
               </p>
             </div>
           ` : ""}
@@ -1158,9 +1158,9 @@ preloadInvitationEnvelopeAssets();
 
 app.appendChild(section);
 
-// Download a universal .ics calendar reminder for the confirmed wedding reception.
-// It is an all-day entry because no reception end time has been supplied. The exact
-// 6:30 PM start time and venue are included in the event details.
+// Open Google Calendar with the confirmed reception details prefilled.
+// "Until Finished" has no fixed end time, so this is a date reminder with the
+// 6:30 PM WIB start stated clearly in the event title and description.
 if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
   const calendarButton = section.querySelector("#addWeddingToCalendar");
 
@@ -1178,66 +1178,38 @@ if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
       const year = Number.parseInt(dateParts[2], 10);
 
       if (!day || month < 0 || !year) {
-        console.error("Unable to create calendar event: reception date is invalid.");
+        console.error("Unable to open Google Calendar: reception date is invalid.");
         return;
       }
 
-      const startDate = new Date(Date.UTC(year, month, day));
-      const endDate = new Date(Date.UTC(year, month, day + 1));
-      const formatDate = (date) => date.toISOString().slice(0, 10).replaceAll("-", "");
-      const escapeIcs = (value) => String(value || "")
-        .replaceAll("\\", "\\\\")
-        .replaceAll("\r", "")
-        .replaceAll("\n", "\\n")
-        .replaceAll(",", "\\,")
-        .replaceAll(";", "\\;");
+      const date = new Date(Date.UTC(year, month, day));
+      const nextDate = new Date(Date.UTC(year, month, day + 1));
+      const formatDate = (value) =>
+        value.toISOString().slice(0, 10).replaceAll("-", "");
 
       const location = [
         reception.venueName,
         reception.venueAddress
       ].filter(Boolean).join(", ");
 
-      const description = [
-        "Reception begins at " + reception.time + " (Asia/Jakarta, WIB).",
+      const details = [
+        "Reception time: " + reception.time + " WIB.",
         "We look forward to celebrating with you.",
         reception.mapsLink ? "Venue map: " + reception.mapsLink : ""
-      ].filter(Boolean).join(" ");
+      ].filter(Boolean).join("\n");
 
-      const stamp = new Date().toISOString().slice(0, 19).replaceAll("-", "").replaceAll(":", "") + "Z";
-      const calendarLines = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//Albert and Novia//Wedding Invitation//EN",
-        "CALSCALE:GREGORIAN",
-        "METHOD:PUBLISH",
-        "BEGIN:VEVENT",
-        "UID:albert-and-novia-wedding-reception-20270111@albertandnovia",
-        "DTSTAMP:" + stamp,
-        "DTSTART;VALUE=DATE:" + formatDate(startDate),
-        "DTEND;VALUE=DATE:" + formatDate(endDate),
-        "SUMMARY:" + escapeIcs("Albert & Novia - Wedding Reception (" + reception.time + ")"),
-        "DESCRIPTION:" + escapeIcs(description),
-        "LOCATION:" + escapeIcs(location),
-        reception.mapsLink ? "URL:" + reception.mapsLink : "",
-        "STATUS:CONFIRMED",
-        "TRANSP:TRANSPARENT",
-        "END:VEVENT",
-        "END:VCALENDAR"
-      ].filter(Boolean);
+      const parameters = new URLSearchParams({
+        action: "TEMPLATE",
+        text: "Albert & Novia — Wedding Reception",
+        dates: formatDate(date) + "/" + formatDate(nextDate),
+        details,
+        location,
+        ctz: "Asia/Jakarta"
+      });
 
-      const calendarBlob = new Blob(
-        [calendarLines.join("\r\n") + "\r\n"],
-        { type: "text/calendar;charset=utf-8" }
+      window.location.assign(
+        "https://calendar.google.com/calendar/render?" + parameters.toString()
       );
-      const downloadUrl = URL.createObjectURL(calendarBlob);
-      const downloadLink = document.createElement("a");
-      downloadLink.href = downloadUrl;
-      downloadLink.download = "Albert-and-Novia-Wedding-Reception.ics";
-      downloadLink.style.display = "none";
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      downloadLink.remove();
-      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
     });
   }
 }
