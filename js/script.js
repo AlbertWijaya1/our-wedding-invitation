@@ -450,6 +450,7 @@ preloadInvitationEnvelopeAssets();
 
   const storyOrder = [
     "chapterIntro",
+    "coupleProfiles",
     "weddingDetails",
     "ourJourney",
     "guestDetails",
@@ -495,6 +496,64 @@ preloadInvitationEnvelopeAssets();
             <p class="formal-invitation-celebration">
               ${scene.celebrationLine}
             </p>
+          </div>
+        </div>
+      `;
+
+    } else if (scene.type === "coupleProfiles") {
+
+      section.innerHTML = `
+        <div class="couple-profiles-card">
+          <p class="small-text reveal-child delay-1">
+            ${scene.smallText}
+          </p>
+
+          <h1 class="reveal-child delay-2">
+            ${scene.title}
+          </h1>
+
+          <p class="couple-profiles-intro reveal-child delay-3">
+            ${scene.intro}
+          </p>
+
+          <div class="couple-profile-grid">
+            ${scene.profiles.map((profile, index) => `
+              <article class="couple-profile reveal">
+                <div
+                  class="couple-profile-portrait is-missing"
+                  data-initial="${profile.initial}"
+                >
+                  <span class="couple-profile-placeholder" aria-hidden="true">
+                    ${profile.initial}
+                  </span>
+                  <div class="couple-profile-photo-window">
+                    <img
+                      src="${profile.image}"
+                      alt="Portrait of ${profile.fullName}"
+                      style="object-position: ${profile.objectPosition || "50% 50%"}; --portrait-zoom: ${profile.zoom || 1}"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                  </div>
+                </div>
+
+                <p class="couple-profile-display-name">
+                  ${profile.displayName}
+                </p>
+
+                <h2 class="couple-profile-full-name">
+                  ${profile.fullName}
+                </h2>
+
+                <p class="couple-profile-relationship">
+                  ${profile.relationship}
+                </p>
+
+                <p class="couple-profile-parents">
+                  ${profile.parents}
+                </p>
+              </article>
+            `).join("")}
           </div>
         </div>
       `;
@@ -1078,6 +1137,31 @@ preloadInvitationEnvelopeAssets();
       }
 
 app.appendChild(section);
+
+// Couple portraits are optional until the files are added to images/couple/.
+// Keep a graceful initials placeholder when a portrait has not been uploaded.
+section.querySelectorAll(".couple-profile-portrait img").forEach((image) => {
+  const frame = image.closest(".couple-profile-portrait");
+  const showPortrait = () => {
+    frame.classList.remove("is-missing");
+    frame.classList.add("is-loaded");
+  };
+  const showPlaceholder = () => {
+    frame.classList.remove("is-loaded");
+    frame.classList.add("is-missing");
+  };
+
+  image.addEventListener("load", showPortrait, { once: true });
+  image.addEventListener("error", showPlaceholder, { once: true });
+
+  if (image.complete) {
+    if (image.naturalWidth > 0) {
+      showPortrait();
+    } else {
+      showPlaceholder();
+    }
+  }
+});
 
   const rsvpForm = section.querySelector("#weddingRsvpForm");
   const rsvpFrame = section.querySelector("#weddingRsvpFrame");

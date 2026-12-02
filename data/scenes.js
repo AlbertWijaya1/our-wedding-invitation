@@ -121,6 +121,38 @@ const scenes = {
     invitationLine: "Request the honour of your presence",
     celebrationLine: "at the celebration of their marriage.",
 
+    next: "coupleProfiles"
+  },
+  coupleProfiles: {
+    type: "coupleProfiles",
+
+    smallText: "The People Behind the Promise",
+    title: "Meet the Couple",
+    intro: "Two lives, two families, and one story becoming ours.",
+
+    profiles: [
+      {
+        initial: "A",
+        displayName: "Albert",
+        fullName: "Albert Wijaya",
+        relationship: "The Son of",
+        parents: "Stefanus Antony & Dewi Sarawatie",
+        image: "images/couple/albert.jpg",
+        objectPosition: "50% 0%",
+        zoom: 1.0
+      },
+      {
+        initial: "N",
+        displayName: "Novia",
+        fullName: "Novia Victoria",
+        relationship: "The Daughter of",
+        parents: "Bakar Tan & Melly",
+        image: "images/couple/novia.jpg",
+        objectPosition: "50% -20%",
+        zoom: 1.5
+      }
+    ],
+
     next: "weddingDetails"
   },
   weddingDetails: {

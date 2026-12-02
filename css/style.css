@@ -7388,3 +7388,298 @@ html[data-wedding-theme="chinese-luxury"] .formal-invitation-person::after {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================
+   COUPLE PORTRAITS — FIXED PHOTO SLOTS
+   Add images/couple/albert.jpg and images/couple/novia.jpg
+========================================= */
+
+.story-section[data-scene="coupleProfiles"] {
+  min-height: 100vh;
+  padding-top: 90px;
+  padding-bottom: 110px;
+}
+
+.couple-profiles-card {
+  width: min(100%, 920px);
+  text-align: center;
+}
+
+.couple-profiles-card > h1 {
+  margin: 12px 0 0;
+  color: #f5f1e8;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(3.2rem, 10vw, 5.4rem);
+  font-weight: 500;
+  line-height: 0.98;
+}
+
+.couple-profiles-intro {
+  max-width: 470px;
+  margin: 18px auto 0;
+  color: rgba(245, 241, 232, 0.55);
+  font-size: 0.9rem;
+  line-height: 1.85;
+}
+
+.couple-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 5vw, 64px);
+  margin: 58px auto 0;
+  align-items: start;
+}
+
+.couple-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0 14px 18px;
+  text-align: center;
+}
+
+.couple-profile-portrait {
+  position: relative;
+  isolation: isolate;
+  width: clamp(178px, 23vw, 232px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 26px;
+  padding: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.82);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 25%, rgba(212, 175, 55, 0.18), transparent 62%),
+    linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.012));
+  box-shadow:
+    0 18px 52px rgba(0,0,0,0.32),
+    0 0 0 5px rgba(212, 175, 55, 0.055),
+    inset 0 0 0 1px rgba(255,255,255,0.045);
+}
+
+.couple-profile-portrait::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.couple-profile-portrait::after {
+  content: "✦";
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  right: 18px;
+  color: rgba(212, 175, 55, 0.9);
+  font-size: 0.78rem;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.55);
+  pointer-events: none;
+}
+
+.couple-profile-portrait img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2px solid rgba(245, 241, 232, 0.45);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 420ms ease;
+  background: #25211e;
+}
+
+.couple-profile-portrait.is-loaded img {
+  opacity: 1;
+}
+
+.couple-profile-placeholder {
+  position: absolute;
+  z-index: 1;
+  color: rgba(212, 175, 55, 0.78);
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(4.5rem, 12vw, 7rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.couple-profile-display-name {
+  margin: 0;
+  color: var(--gold);
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(2.5rem, 6vw, 3.6rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.couple-profile-full-name {
+  margin: 10px 0 0;
+  color: #f5f1e8;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(1.1rem, 2.4vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.couple-profile-relationship {
+  margin: 20px 0 0;
+  color: rgba(245, 241, 232, 0.58);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+
+.couple-profile-parents {
+  max-width: 280px;
+  margin: 5px auto 0;
+  color: rgba(245, 241, 232, 0.82);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 700px) {
+  .story-section[data-scene="coupleProfiles"] {
+    padding-top: 76px;
+    padding-bottom: 88px;
+  }
+
+  .couple-profile-grid {
+    grid-template-columns: 1fr;
+    gap: 58px;
+    margin-top: 48px;
+  }
+
+  .couple-profile-portrait {
+    width: min(58vw, 218px);
+    margin-bottom: 24px;
+  }
+
+  .couple-profile {
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .couple-profile-portrait img {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =========================================
+   COUPLE PORTRAITS — MOBILE ALIGNMENT & CONTRAST FIX
+========================================= */
+
+.couple-profile-portrait {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(178px, 23vw, 232px);
+  height: clamp(178px, 23vw, 232px);
+  min-width: clamp(178px, 23vw, 232px);
+  min-height: clamp(178px, 23vw, 232px);
+  aspect-ratio: 1 / 1;
+  align-self: center;
+  justify-self: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.couple-profile-portrait img {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  max-width: none;
+  max-height: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.couple-profile-placeholder {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.couple-profiles-card > h1 {
+  color: var(--text);
+}
+
+.couple-profiles-intro {
+  color: var(--muted);
+}
+
+.couple-profile-full-name {
+  color: var(--text);
+}
+
+.couple-profile-relationship {
+  color: #79594c;
+}
+
+.couple-profile-parents {
+  color: #4d342b;
+}
+
+@media (max-width: 700px) {
+  .couple-profile-portrait {
+    width: min(58vw, 218px);
+    height: min(58vw, 218px);
+    min-width: min(58vw, 218px);
+    min-height: min(58vw, 218px);
+  }
+}
+
+
+/* Per-person portrait zoom. The inner circular window clips the enlarged image. */
+.couple-profile-photo-window {
+  position: absolute;
+  z-index: 2;
+  inset: 8px;
+  overflow: hidden;
+  border: 2px solid rgba(245, 241, 232, 0.45);
+  border-radius: 50%;
+  background: #25211e;
+}
+
+.couple-profile-photo-window img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(var(--portrait-zoom, 1));
+  transform-origin: center center;
+  opacity: 0;
+  transition: opacity 420ms ease, transform 250ms ease;
+}
+
+.couple-profile-portrait.is-loaded .couple-profile-photo-window img {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .couple-profile-photo-window img {
+    transition-duration: 0.01ms !important;
+  }
+}
