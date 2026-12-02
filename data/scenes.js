@@ -38,7 +38,7 @@ const wedding = {
     label: "Wedding Reception",
     date: "11 January 2027",
     day: "Monday",
-    time: "6:30 PM",
+    time: "6:30 PM – Until Finished",
 
     venueName: "Restaurant Seafood Kelong Shangrila",
     venueAddress: "Jl. Sei Jang Laut No. 5, Tanjung Pinang, Kepulauan Riau, Indonesia",

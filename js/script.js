@@ -679,6 +679,26 @@ preloadInvitationEnvelopeAssets();
             </div>
           </div>
 
+          ${!isConcept ? `
+            <div class="add-to-calendar-wrap reveal-child delay-3">
+              <button
+                class="add-to-calendar-button"
+                id="addWeddingToCalendar"
+                type="button"
+                aria-label="Add Albert and Novia's wedding reception to your calendar"
+              >
+                <svg class="add-to-calendar-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3.5" y="5.5" width="17" height="16" rx="2.5"></rect>
+                  <path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17M8 14h2M14 14h2M8 17.5h2"></path>
+                </svg>
+                <span>ADD TO CALENDAR</span>
+              </button>
+              <p class="add-to-calendar-note">
+                Open Google Calendar to save the date.
+              </p>
+            </div>
+          ` : ""}
+
           <div class="wedding-event-grid">
             ${renderWeddingEvent(ceremony)}
             ${renderWeddingEvent(reception)}
@@ -1137,6 +1157,62 @@ preloadInvitationEnvelopeAssets();
       }
 
 app.appendChild(section);
+
+// Open Google Calendar with the confirmed reception details prefilled.
+// "Until Finished" has no fixed end time, so this is a date reminder with the
+// 6:30 PM WIB start stated clearly in the event title and description.
+if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
+  const calendarButton = section.querySelector("#addWeddingToCalendar");
+
+  if (calendarButton && scene.reception) {
+    calendarButton.addEventListener("click", () => {
+      const reception = scene.reception;
+      const months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      const dateParts = String(reception.date || "").trim().split(" ");
+      const day = Number.parseInt(dateParts[0], 10);
+      const month = months.indexOf(dateParts[1]);
+      const year = Number.parseInt(dateParts[2], 10);
+
+      if (!day || month < 0 || !year) {
+        console.error("Unable to open Google Calendar: reception date is invalid.");
+        return;
+      }
+
+      const date = new Date(Date.UTC(year, month, day));
+      const nextDate = new Date(Date.UTC(year, month, day + 1));
+      const formatDate = (value) =>
+        value.toISOString().slice(0, 10).replaceAll("-", "");
+
+      const location = [
+        reception.venueName,
+        reception.venueAddress
+      ].filter(Boolean).join(", ");
+
+      const details = [
+        "Reception time: " + reception.time + " WIB.",
+        "We look forward to celebrating with you.",
+        reception.mapsLink ? "Venue map: " + reception.mapsLink : ""
+      ].filter(Boolean).join("\n");
+
+      const parameters = new URLSearchParams({
+        action: "TEMPLATE",
+        text: "Albert & Novia — Wedding Reception",
+        dates: formatDate(date) + "/" + formatDate(nextDate),
+        details,
+        location,
+        ctz: "Asia/Jakarta"
+      });
+
+      window.location.assign(
+        "https://calendar.google.com/calendar/render?" + parameters.toString()
+      );
+    });
+  }
+}
 
 // Couple portraits are optional until the files are added to images/couple/.
 // Fit the original image inside its circular window so movement adjusts the crop,
