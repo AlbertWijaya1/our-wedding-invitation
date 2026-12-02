@@ -530,7 +530,7 @@ preloadInvitationEnvelopeAssets();
                     <img
                       src="${profile.image}"
                       alt="Portrait of ${profile.fullName}"
-                      style="object-position: ${profile.objectPosition || "50% 50%"}; --portrait-zoom: ${profile.zoom || 1}"
+                      style="--portrait-move-x: ${profile.moveX ?? 0}%; --portrait-move-y: ${profile.moveY ?? 0}%; --portrait-zoom: ${profile.zoom ?? 1}"
                       loading="lazy"
                       decoding="async"
                     >
