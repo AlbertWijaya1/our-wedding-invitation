@@ -1201,7 +1201,7 @@ if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
         "Reception begins at " + reception.time + " (Asia/Jakarta, WIB).",
         "We look forward to celebrating with you.",
         reception.mapsLink ? "Venue map: " + reception.mapsLink : ""
-      ].filter(Boolean).join("\\n");
+      ].filter(Boolean).join(" ");
 
       const stamp = new Date().toISOString().slice(0, 19).replaceAll("-", "").replaceAll(":", "") + "Z";
       const calendarLines = [
