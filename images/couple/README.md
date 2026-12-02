@@ -16,25 +16,22 @@ Until the files are added, the page shows a simple initial placeholder instead o
 Keep the file names and letter case exactly as written because GitHub Pages is case-sensitive.
 
 
-## Adjust the visible crop (without editing the photo)
+## The only three photo controls
 
-Each portrait has its own `objectPosition` setting in `data/scenes.js`:
+Each person has exactly three settings in `data/scenes.js`:
 
-- `"50% 0%"` — align to the top (shows more of the top of the photo).
-- `"50% 50%"` — centre the crop.
-- `"50% 100%"` — align to the bottom.
-- The first number moves the crop left/right; the second moves it up/down.
+- `moveX: 0` — move left/right. Negative numbers move left; positive numbers move right.
+- `moveY: 0` — move up/down. Negative numbers move up; positive numbers move down.
+- `zoom: 1.0` — photo size. `1.0` is normal, `1.2` is 20% closer, and `1.5` is 50% closer.
 
-For small adjustments, change the second number a little at a time, for example `"50% 12%"` or `"50% 20%"`. Albert and Novia can use different values. These settings do not edit or reduce the original image.
+Example:
 
+```js
+moveX: -8,
+moveY: -12,
+zoom: 1.3
+```
 
-## Adjust portrait zoom (without editing the photo)
+The movement values are percentages of the photo frame. Use small changes such as 5 or 10. When zoom is 1.0, moving too far can reveal an empty edge; a little zoom gives the photo room to move while keeping the circle filled.
 
-Beside each `objectPosition` line in `data/scenes.js`, there is a `zoom` setting:
-
-- `zoom: 1.0` — normal size, no extra zoom.
-- `zoom: 1.1` — 10% closer.
-- `zoom: 1.2` — 20% closer.
-- `zoom: 1.3` — 30% closer.
-
-Use small changes such as 1.05 or 1.10. Albert and Novia can have different zoom values. Keep zoom at 1.0 or higher so the circular frame remains filled.
+Albert and Novia have separate values. You only need to change these three numbers; do not edit CSS or HTML.
