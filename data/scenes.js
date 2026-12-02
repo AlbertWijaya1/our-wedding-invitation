@@ -138,7 +138,8 @@ const scenes = {
         relationship: "The Son of",
         parents: "Stefanus Antony & Dewi Sarawatie",
         image: "images/couple/albert.jpg",
-        objectPosition: "50% 5%"
+        objectPosition: "50% 5%",
+        zoom: 1.0
       },
       {
         initial: "N",
@@ -147,7 +148,8 @@ const scenes = {
         relationship: "The Daughter of",
         parents: "Bakar Tan & Melly",
         image: "images/couple/novia.jpg",
-        objectPosition: "50% 0%"
+        objectPosition: "50% 0%",
+        zoom: 1.0
       }
     ],
 
