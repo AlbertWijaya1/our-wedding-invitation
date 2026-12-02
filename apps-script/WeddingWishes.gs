@@ -1,0 +1,202 @@
+/**
+ * Albert & Novia — Wedding Wishes API
+ *
+ * Deploy this as a NEW standalone Apps Script web app.
+ * It writes to a private Google Sheet tab named "Wedding Wishes".
+ *
+ * Required setup:
+ * 1. Set SPREADSHEET_ID to the ID from your Google Sheet URL.
+ * 2. Deploy as a Web app, executing as you, accessible to Anyone.
+ *
+ * Publicly returned fields are only guest name, wish text and timestamp.
+ * The spreadsheet itself remains private.
+ */
+
+const SPREADSHEET_ID = "PASTE_YOUR_GOOGLE_SHEET_ID_HERE";
+const WISHES_SHEET_NAME = "Wedding Wishes";
+const WISHES_HEADERS = ["Timestamp", "Guest Name", "Wish", "Visibility"];
+const MAX_WISHES_TO_DISPLAY = 50;
+const MAX_NAME_LENGTH = 80;
+const MAX_WISH_LENGTH = 500;
+
+function doGet(e) {
+  const callback = String((e && e.parameter && e.parameter.callback) || "");
+  const action = String((e && e.parameter && e.parameter.action) || "list");
+
+  if (action !== "list") {
+    return jsonOutput_({ ok: false, error: "Unsupported action." });
+  }
+
+  try {
+    const wishes = getPublishedWishes_();
+    const payload = { ok: true, wishes: wishes };
+
+    // The invitation page uses one fixed JSONP callback to read public wishes
+    // without making the Google Sheet public or requiring browser CORS access.
+    if (callback === "window.weddingWishesCallback") {
+      const script = "window.weddingWishesCallback(" + safeJson_(payload) + ");";
+      return ContentService
+        .createTextOutput(script)
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+
+    return jsonOutput_(payload);
+  } catch (error) {
+    const payload = { ok: false, error: "Unable to load wedding wishes." };
+
+    if (callback === "window.weddingWishesCallback") {
+      return ContentService
+        .createTextOutput("window.weddingWishesCallback(" + safeJson_(payload) + ");")
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+
+    return jsonOutput_(payload);
+  }
+}
+
+function doPost(e) {
+  try {
+    const parameters = (e && e.parameter) || {};
+    const action = String(parameters.action || "");
+
+    if (action !== "add") {
+      return htmlOutput_("This request could not be processed.");
+    }
+
+    // Honeypot: bots often fill hidden fields; silently ignore those entries.
+    if (String(parameters.website || "").trim() !== "") {
+      return htmlOutput_("Thank you for sharing your wish.");
+    }
+
+    const name = cleanName_(parameters.guestName);
+    const message = cleanMessage_(parameters.message);
+
+    if (!name || !message) {
+      return htmlOutput_("Please provide your name and a wish.");
+    }
+
+    if (name.length > MAX_NAME_LENGTH || message.length > MAX_WISH_LENGTH) {
+      return htmlOutput_("Your wish is longer than the allowed limit.");
+    }
+
+    const cache = CacheService.getScriptCache();
+    const duplicateKey = "wish_" + Utilities.base64EncodeWebSafe(
+      Utilities.computeDigest(
+        Utilities.DigestAlgorithm.SHA_256,
+        name.toLowerCase() + "|" + message
+      )
+    ).slice(0, 80);
+
+    if (cache.get(duplicateKey)) {
+      return htmlOutput_("Thank you. This wish has already been received.");
+    }
+
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+
+    try {
+      const sheet = getWishesSheet_();
+      sheet.appendRow([new Date(), name, message, "PUBLISHED"]);
+      SpreadsheetApp.flush();
+      cache.put(duplicateKey, "1", 30);
+    } finally {
+      lock.releaseLock();
+    }
+
+    return htmlOutput_("Thank you. Your wish has been saved.");
+  } catch (error) {
+    console.error(error);
+    return htmlOutput_("Sorry, we could not save your wish. Please try again.");
+  }
+}
+
+function getWishesSheet_() {
+  if (!SPREADSHEET_ID || SPREADSHEET_ID === "PASTE_YOUR_GOOGLE_SHEET_ID_HERE") {
+    throw new Error("Set SPREADSHEET_ID in WeddingWishes.gs before deploying.");
+  }
+
+  const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = spreadsheet.getSheetByName(WISHES_SHEET_NAME);
+
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(WISHES_SHEET_NAME);
+  }
+
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(WISHES_HEADERS);
+    sheet.setFrozenRows(1);
+  }
+
+  return sheet;
+}
+
+function getPublishedWishes_() {
+  const sheet = getWishesSheet_();
+  const lastRow = sheet.getLastRow();
+
+  if (lastRow < 2) return [];
+
+  const firstRow = Math.max(2, lastRow - MAX_WISHES_TO_DISPLAY + 1);
+  const values = sheet
+    .getRange(firstRow, 1, lastRow - firstRow + 1, 4)
+    .getValues();
+
+  return values
+    .filter(function (row) {
+      return String(row[3] || "").trim().toUpperCase() === "PUBLISHED";
+    })
+    .map(function (row) {
+      const timestamp = row[0] instanceof Date
+        ? row[0].toISOString()
+        : new Date(row[0]).toISOString();
+
+      return {
+        timestamp: timestamp,
+        name: String(row[1] || ""),
+        message: String(row[2] || "")
+      };
+    })
+    .reverse();
+}
+
+function cleanName_(value) {
+  return String(value || "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, MAX_NAME_LENGTH);
+}
+
+function cleanMessage_(value) {
+  return String(value || "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, MAX_WISH_LENGTH);
+}
+
+function safeJson_(value) {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+function jsonOutput_(value) {
+  return ContentService
+    .createTextOutput(JSON.stringify(value))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function htmlOutput_(message) {
+  const escaped = String(message || "Thank you.")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  return HtmlService
+    .createHtmlOutput(
+      "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'></head>" +
+      "<body><p>" + escaped + "</p></body></html>"
+    )
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
