@@ -7668,7 +7668,7 @@ html[data-wedding-theme="chinese-luxury"] .formal-invitation-person::after {
   border-radius: 50%;
   object-fit: cover;
   object-position: center;
-  transform: scale(var(--portrait-zoom, 1));
+  transform: translate(var(--portrait-move-x, 0%), var(--portrait-move-y, 0%)) scale(var(--portrait-zoom, 1));
   transform-origin: center center;
   opacity: 0;
   transition: opacity 420ms ease, transform 250ms ease;
