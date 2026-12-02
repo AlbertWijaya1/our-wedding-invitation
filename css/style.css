@@ -7575,3 +7575,72 @@ html[data-wedding-theme="chinese-luxury"] .formal-invitation-person::after {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================
+   COUPLE PORTRAITS — MOBILE ALIGNMENT & CONTRAST FIX
+========================================= */
+
+.couple-profile-portrait {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(178px, 23vw, 232px);
+  height: clamp(178px, 23vw, 232px);
+  min-width: clamp(178px, 23vw, 232px);
+  min-height: clamp(178px, 23vw, 232px);
+  aspect-ratio: 1 / 1;
+  align-self: center;
+  justify-self: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.couple-profile-portrait img {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  max-width: none;
+  max-height: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+.couple-profile-placeholder {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.couple-profiles-card > h1 {
+  color: var(--text);
+}
+
+.couple-profiles-intro {
+  color: var(--muted);
+}
+
+.couple-profile-full-name {
+  color: var(--text);
+}
+
+.couple-profile-relationship {
+  color: #79594c;
+}
+
+.couple-profile-parents {
+  color: #4d342b;
+}
+
+@media (max-width: 700px) {
+  .couple-profile-portrait {
+    width: min(58vw, 218px);
+    height: min(58vw, 218px);
+    min-width: min(58vw, 218px);
+    min-height: min(58vw, 218px);
+  }
+}
