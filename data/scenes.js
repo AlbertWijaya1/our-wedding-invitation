@@ -69,7 +69,7 @@ const wedding = {
   },
 
   wishes: {
-    webAppUrl: ""
+    webAppUrl: "https://script.google.com/macros/s/AKfycbxDkJtfBkgp4XxpK3gV3WY3-Yt6jNb3vV3U7XHnUj4NQ5vgbAT78aRw4pvjHH5Dxcw4ZA/exec"
   },
 
   gift: {
