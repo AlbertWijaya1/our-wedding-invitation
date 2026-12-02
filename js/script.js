@@ -61,11 +61,15 @@ preloadInvitationEnvelopeAssets();
     if (!guestName) return "";
 
     return guestName
-      .replace(/[\\u0000-\\u001F\\u007F]/g, "")
+      .split("")
+      .filter((character) => {
+        const code = character.charCodeAt(0);
+        return code >= 32 && code !== 127;
+      })
+      .join("")
       .trim()
       .slice(0, 80);
   }
-
   function getInvitedGuestName() {
     const guestName = getInvitedGuestNameRaw();
     return guestName ? escapeHtml(guestName) : "";
