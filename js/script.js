@@ -679,6 +679,26 @@ preloadInvitationEnvelopeAssets();
             </div>
           </div>
 
+          ${!isConcept ? `
+            <div class="add-to-calendar-wrap reveal-child delay-3">
+              <button
+                class="add-to-calendar-button"
+                id="addWeddingToCalendar"
+                type="button"
+                aria-label="Add Albert and Novia's wedding reception to your calendar"
+              >
+                <svg class="add-to-calendar-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3.5" y="5.5" width="17" height="16" rx="2.5"></rect>
+                  <path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17M8 14h2M14 14h2M8 17.5h2"></path>
+                </svg>
+                <span>ADD TO CALENDAR</span>
+              </button>
+              <p class="add-to-calendar-note">
+                Keep our special day close.
+              </p>
+            </div>
+          ` : ""}
+
           <div class="wedding-event-grid">
             ${renderWeddingEvent(ceremony)}
             ${renderWeddingEvent(reception)}
@@ -1137,6 +1157,89 @@ preloadInvitationEnvelopeAssets();
       }
 
 app.appendChild(section);
+
+// Download a universal .ics calendar reminder for the confirmed wedding reception.
+// It is an all-day entry because no reception end time has been supplied. The exact
+// 6:30 PM start time and venue are included in the event details.
+if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
+  const calendarButton = section.querySelector("#addWeddingToCalendar");
+
+  if (calendarButton && scene.reception) {
+    calendarButton.addEventListener("click", () => {
+      const reception = scene.reception;
+      const months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      const dateParts = String(reception.date || "").trim().split(/\\s+/);
+      const day = Number.parseInt(dateParts[0], 10);
+      const month = months.indexOf(dateParts[1]);
+      const year = Number.parseInt(dateParts[2], 10);
+
+      if (!day || month < 0 || !year) {
+        console.error("Unable to create calendar event: reception date is invalid.");
+        return;
+      }
+
+      const startDate = new Date(Date.UTC(year, month, day));
+      const endDate = new Date(Date.UTC(year, month, day + 1));
+      const formatDate = (date) => date.toISOString().slice(0, 10).replace(/-/g, "");
+      const escapeIcs = (value) => String(value || "")
+        .replace(/\\\\/g, "\\\\\\\\")
+        .replace(/\\r?\\n/g, "\\\\n")
+        .replace(/,/g, "\\\\,")
+        .replace(/;/g, "\\\\;");
+
+      const location = [
+        reception.venueName,
+        reception.venueAddress
+      ].filter(Boolean).join(", ");
+
+      const description = [
+        `Reception begins at ${reception.time} (Asia/Jakarta, WIB).`,
+        "We look forward to celebrating with you.",
+        reception.mapsLink ? `Venue map: ${reception.mapsLink}` : ""
+      ].filter(Boolean).join("\\n");
+
+      const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}/, "");
+      const calendarLines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Albert and Novia//Wedding Invitation//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        "UID:albert-and-novia-wedding-reception-20270111@albertandnovia",
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${formatDate(startDate)}`,
+        `DTEND;VALUE=DATE:${formatDate(endDate)}`,
+        `SUMMARY:${escapeIcs("Albert & Novia - Wedding Reception (" + reception.time + ")")}`,
+        `DESCRIPTION:${escapeIcs(description)}`,
+        `LOCATION:${escapeIcs(location)}`,
+        reception.mapsLink ? `URL:${reception.mapsLink}` : "",
+        "STATUS:CONFIRMED",
+        "TRANSP:TRANSPARENT",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].filter(Boolean);
+
+      const calendarBlob = new Blob(
+        [calendarLines.join("\\r\\n") + "\\r\\n"],
+        { type: "text/calendar;charset=utf-8" }
+      );
+      const downloadUrl = URL.createObjectURL(calendarBlob);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = downloadUrl;
+      downloadLink.download = "Albert-and-Novia-Wedding-Reception.ics";
+      downloadLink.style.display = "none";
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
+    });
+  }
+}
 
 // Couple portraits are optional until the files are added to images/couple/.
 // Fit the original image inside its circular window so movement adjusts the crop,
