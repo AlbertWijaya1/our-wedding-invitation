@@ -473,8 +473,8 @@ preloadInvitationEnvelopeAssets();
         <div class="formal-invitation-card">
           ${invitedGuestName ? `
             <div class="formal-invitation-guest-greeting reveal-child delay-1">
-              <span>Dear,</span>
-              <strong>${invitedGuestName}</strong>
+              <span>Dear</span>
+              <strong>${invitedGuestName},</strong>
             </div>
           ` : ""}
 
