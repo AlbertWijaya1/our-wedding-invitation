@@ -68,6 +68,10 @@ const wedding = {
       "Hello Albert and Novia, I would like to confirm my attendance for your wedding."
   },
 
+  wishes: {
+    webAppUrl: "https://script.google.com/macros/s/AKfycbxDkJtfBkgp4XxpK3gV3WY3-Yt6jNb3vV3U7XHnUj4NQ5vgbAT78aRw4pvjHH5Dxcw4ZA/exec"
+  },
+
   gift: {
     enabled: true,
 
@@ -240,6 +244,15 @@ const scenes = {
     rsvp: wedding.rsvp,
     gift: wedding.gift,
 
+    next: "futurePromise"
+  },
+
+  weddingWishes: {
+    type: "weddingWishes",
+    smallText: "A Note from Our Loved Ones",
+    title: "Wedding Wishes",
+    intro: "Leave us a wish as we begin this new chapter together.",
+    webAppUrl: wedding.wishes.webAppUrl,
     next: "futurePromise"
   },
 

@@ -54,17 +54,25 @@ preloadInvitationEnvelopeAssets();
     });
   }
 
-  function getInvitedGuestName() {
+  function getInvitedGuestNameRaw() {
     const params = new URLSearchParams(window.location.search);
     const guestName = params.get("to");
 
     if (!guestName) return "";
 
-    return escapeHtml(
-      guestName
-        .trim()
-        .slice(0, 80)
-    );
+    return guestName
+      .split("")
+      .filter((character) => {
+        const code = character.charCodeAt(0);
+        return code >= 32 && code !== 127;
+      })
+      .join("")
+      .trim()
+      .slice(0, 80);
+  }
+  function getInvitedGuestName() {
+    const guestName = getInvitedGuestNameRaw();
+    return guestName ? escapeHtml(guestName) : "";
   }
 
   let currentScene = "arrival";
@@ -454,6 +462,7 @@ preloadInvitationEnvelopeAssets();
     "weddingDetails",
     "ourJourney",
     "guestDetails",
+    "weddingWishes",
     "futurePromise",
     "closingInvitation"
   ];
@@ -904,6 +913,91 @@ preloadInvitationEnvelopeAssets();
         </div>
       `;
 
+    } else if (scene.type === "weddingWishes") {
+
+      const invitedGuestName = getInvitedGuestNameRaw();
+      const escapedGuestName = invitedGuestName ? escapeHtml(invitedGuestName) : "";
+
+      section.innerHTML = `
+        <div class="wedding-wishes-card">
+          <p class="small-text reveal-child delay-1">
+            ${scene.smallText}
+          </p>
+
+          <h1 class="reveal-child delay-2">
+            ${scene.title}
+          </h1>
+
+          <p class="wedding-wishes-intro reveal-child delay-3">
+            ${scene.intro}
+          </p>
+
+          <form class="wedding-wishes-form reveal-child delay-3" id="weddingWishesForm" method="POST" target="weddingWishesSubmitFrame">
+            <label for="weddingWishName">Your name</label>
+            <input
+              id="weddingWishName"
+              name="guestName"
+              type="text"
+              maxlength="80"
+              required
+              autocomplete="name"
+              value="${escapedGuestName}"
+              placeholder="Enter your name"
+              ${invitedGuestName ? "readonly" : ""}
+            >
+
+            <label for="weddingWishMessage">Your wish for us</label>
+            <textarea
+              id="weddingWishMessage"
+              name="message"
+              rows="4"
+              maxlength="500"
+              required
+              placeholder="Write your wedding wish here..."
+            ></textarea>
+
+            <div class="wedding-wishes-honeypot" aria-hidden="true">
+              <label for="weddingWishWebsite">Leave this field empty</label>
+              <input
+                id="weddingWishWebsite"
+                name="website"
+                type="text"
+                tabindex="-1"
+                autocomplete="off"
+              >
+            </div>
+
+            <input type="hidden" name="action" value="add">
+
+            <div class="wedding-wishes-form-footer">
+              <span class="wedding-wishes-character-count" id="weddingWishCharacterCount">0 / 500</span>
+              <button class="guest-action-button wedding-wishes-submit" type="submit">
+                Send Your Wish
+              </button>
+            </div>
+
+            <p class="wedding-wishes-status" id="weddingWishesStatus" role="status" aria-live="polite">
+              Your message will be visible to other guests.
+            </p>
+          </form>
+
+          <div class="wedding-wishes-divider" aria-hidden="true">
+            <span></span><i>✦</i><span></span>
+          </div>
+
+          <div class="wedding-wishes-list" id="weddingWishesList" aria-live="polite">
+            <p class="wedding-wishes-empty">Loading wishes...</p>
+          </div>
+        </div>
+
+        <iframe
+          name="weddingWishesSubmitFrame"
+          id="weddingWishesSubmitFrame"
+          title="Wedding wish submission"
+          class="rsvp-hidden-frame"
+        ></iframe>
+      `;
+
     } else if (scene.type === "weddingClosing") {
 
       section.innerHTML = `
@@ -1166,6 +1260,247 @@ preloadInvitationEnvelopeAssets();
       }
 
 app.appendChild(section);
+
+// Wedding Wishes: public approved list, with submissions stored in a private
+// Google Sheet through a separate Apps Script web app. Guest content is rendered
+// with textContent rather than HTML so submitted wishes cannot inject markup.
+if (scene.type === "weddingWishes") {
+  const wishesApiUrl = String(scene.webAppUrl || "").trim();
+  const wishesForm = section.querySelector("#weddingWishesForm");
+  const wishesFrame = section.querySelector("#weddingWishesSubmitFrame");
+  const wishesStatus = section.querySelector("#weddingWishesStatus");
+  const wishesList = section.querySelector("#weddingWishesList");
+  const wishNameInput = section.querySelector("#weddingWishName");
+  const wishMessageInput = section.querySelector("#weddingWishMessage");
+  const wishWebsiteInput = section.querySelector("#weddingWishWebsite");
+  const wishCount = section.querySelector("#weddingWishCharacterCount");
+  const wishSubmitButton = section.querySelector(".wedding-wishes-submit");
+
+  const setWishesStatus = (message, state = "") => {
+    if (!wishesStatus) return;
+    wishesStatus.textContent = message;
+    wishesStatus.classList.toggle("is-success", state === "success");
+    wishesStatus.classList.toggle("is-error", state === "error");
+  };
+
+  const formatWishDate = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Jakarta"
+    }).format(date);
+  };
+
+  const renderWeddingWishes = (items) => {
+    if (!wishesList) return;
+    wishesList.replaceChildren();
+
+    if (!Array.isArray(items) || items.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "wedding-wishes-empty";
+      empty.textContent = "Be the first to leave us a wish.";
+      wishesList.appendChild(empty);
+      return;
+    }
+
+    items.forEach((item) => {
+      const article = document.createElement("article");
+      article.className = "wedding-wish-item";
+
+      const name = document.createElement("h3");
+      name.className = "wedding-wish-name";
+      name.textContent = String(item.name || "A Wedding Guest");
+
+      const date = document.createElement("time");
+      date.className = "wedding-wish-date";
+      date.textContent = formatWishDate(item.timestamp);
+      if (item.timestamp) date.dateTime = String(item.timestamp);
+
+      const message = document.createElement("p");
+      message.className = "wedding-wish-message";
+      message.textContent = String(item.message || "");
+
+      article.append(name, date, message);
+      wishesList.appendChild(article);
+    });
+  };
+
+  const loadWeddingWishes = (onComplete) => {
+    if (!wishesApiUrl) {
+      if (wishesList) {
+        const empty = document.createElement("p");
+        empty.className = "wedding-wishes-empty";
+        empty.textContent = "Our wedding wishes book is being prepared. Please check back soon.";
+        wishesList.replaceChildren(empty);
+      }
+      if (typeof onComplete === "function") onComplete([]);
+      return;
+    }
+
+    let endpoint;
+    try {
+      endpoint = new URL(wishesApiUrl);
+      if (endpoint.protocol !== "https:") throw new Error("HTTPS is required.");
+    } catch (error) {
+      setWishesStatus("The wishes book is not configured correctly yet.", "error");
+      if (typeof onComplete === "function") onComplete([]);
+      return;
+    }
+
+    const callbackName = "weddingWishesCallback";
+    const requestScript = document.createElement("script");
+    let finished = false;
+
+    const finish = (items) => {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(requestTimeout);
+      requestScript.remove();
+      try {
+        delete window[callbackName];
+      } catch (_) {
+        window[callbackName] = undefined;
+      }
+      if (Array.isArray(items)) renderWeddingWishes(items);
+      if (typeof onComplete === "function") onComplete(Array.isArray(items) ? items : []);
+    };
+
+    const requestTimeout = window.setTimeout(() => {
+      finish(null);
+      setWishesStatus("We couldn't load the wishes just now. Please refresh the page.", "error");
+    }, 12000);
+
+    window[callbackName] = (payload) => {
+      if (!payload || payload.ok !== true || !Array.isArray(payload.wishes)) {
+        finish(null);
+        setWishesStatus("We couldn't load the wishes just now. Please try again later.", "error");
+        return;
+      }
+      finish(payload.wishes);
+    };
+
+    endpoint.searchParams.set("action", "list");
+    endpoint.searchParams.set("callback", "window." + callbackName);
+    endpoint.searchParams.set("cacheBust", String(Date.now()));
+    requestScript.async = true;
+    requestScript.src = endpoint.toString();
+    requestScript.onerror = () => {
+      finish(null);
+      setWishesStatus("We couldn't connect to the wishes book. Please try again later.", "error");
+    };
+    document.head.appendChild(requestScript);
+  };
+
+  if (wishMessageInput && wishCount) {
+    wishMessageInput.addEventListener("input", () => {
+      wishCount.textContent = wishMessageInput.value.length + " / 500";
+    });
+  }
+
+  if (!wishesApiUrl) {
+    if (wishSubmitButton) wishSubmitButton.disabled = true;
+    setWishesStatus("Our wishes book is being prepared. Please check back soon.");
+  } else {
+    loadWeddingWishes();
+  }
+
+  if (wishesForm && wishesFrame && wishSubmitButton) {
+    let waitingForWish = false;
+    let wishSubmissionTimeout = null;
+    let pendingWish = null;
+
+    const finishWishSubmission = (success, message) => {
+      waitingForWish = false;
+      if (wishSubmissionTimeout) {
+        window.clearTimeout(wishSubmissionTimeout);
+        wishSubmissionTimeout = null;
+      }
+      wishSubmitButton.disabled = false;
+      wishSubmitButton.textContent = "Send Your Wish";
+      setWishesStatus(message, success ? "success" : "error");
+      if (success) {
+        wishesForm.reset();
+        if (wishCount) wishCount.textContent = "0 / 500";
+        if (wishNameInput && wishNameInput.readOnly) {
+          wishNameInput.value = getInvitedGuestNameRaw();
+        }
+      }
+    };
+
+    wishesFrame.addEventListener("load", () => {
+      if (!waitingForWish || !pendingWish) return;
+
+      loadWeddingWishes((items) => {
+        const saved = items.some((item) =>
+          String(item.name || "") === pendingWish.name &&
+          String(item.message || "") === pendingWish.message
+        );
+
+        if (saved) {
+          finishWishSubmission(
+            true,
+            "Thank you! Your wish has been added to our wedding wishes book."
+          );
+        } else {
+          finishWishSubmission(
+            false,
+            "We couldn't confirm that your wish was saved. Please try again."
+          );
+        }
+        pendingWish = null;
+      });
+    });
+
+    wishesForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (waitingForWish) return;
+
+      if (wishWebsiteInput && wishWebsiteInput.value.trim()) {
+        setWishesStatus("Thank you!", "success");
+        return;
+      }
+
+      const name = wishNameInput ? wishNameInput.value.trim().slice(0, 80) : "";
+      const message = wishMessageInput ? wishMessageInput.value.trim().slice(0, 500) : "";
+
+      if (!name || !message) {
+        setWishesStatus("Please enter your name and a short wish.", "error");
+        return;
+      }
+
+      if (!wishesApiUrl) {
+        setWishesStatus("Our wishes book is being prepared. Please check back soon.");
+        return;
+      }
+
+      pendingWish = { name, message };
+      waitingForWish = true;
+      wishSubmitButton.disabled = true;
+      wishSubmitButton.textContent = "Sending...";
+      setWishesStatus("Sending your wish...");
+
+      wishesForm.action = wishesApiUrl;
+      wishesForm.method = "POST";
+      wishesForm.target = "weddingWishesSubmitFrame";
+
+      wishSubmissionTimeout = window.setTimeout(() => {
+        if (!waitingForWish) return;
+        pendingWish = null;
+        finishWishSubmission(
+          false,
+          "We couldn't confirm your wish was saved. Please check your connection and try again."
+        );
+      }, 20000);
+
+      wishesForm.submit();
+    });
+  }
+}
 
 // Open Google Calendar with the confirmed reception details prefilled.
 // "Until Finished" has no fixed end time, so this is a date reminder with the
