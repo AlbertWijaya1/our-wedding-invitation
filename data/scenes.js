@@ -17,7 +17,7 @@ const wedding = {
   },
 
   invitation: {
-    familyLine: "Together with their families",
+    familyLine: "Together with our families",
     invitationLine: "we invite you to celebrate",
     promiseLine: "the beginning of our forever."
   },
@@ -103,7 +103,7 @@ const scenes = {
   },
   memoryBox: {
     type: "box",
-    smallText: "Something for our future",
+    smallText: "A little something for you",
     title: `${wedding.couple.groomFirstName} & ${wedding.couple.brideFirstName}`,
     body: "Tap the envelope to open your invitation.",
     next: "chapterIntro"
@@ -118,17 +118,17 @@ const scenes = {
     groomParents: "Stefanus Antony & Dewi Sarawatie",
     brideParents: "Bakar Tan & Melly",
 
-    invitationLine: "Request the honour of your presence",
-    celebrationLine: "at the celebration of their marriage.",
+    invitationLine: "We would be honoured by your presence",
+    celebrationLine: "as we celebrate our marriage.",
 
     next: "coupleProfiles"
   },
   coupleProfiles: {
     type: "coupleProfiles",
 
-    smallText: "The People Behind the Promise",
+    smallText: "A Little About Us",
     title: "Meet the Couple",
-    intro: "Two lives, two families, and one story becoming ours.",
+    intro: "Two lives, two families, and one story we are building together.",
 
     profiles: [
       {
@@ -160,11 +160,11 @@ const scenes = {
   weddingDetails: {
     type: "weddingDetails",
 
-    smallText: "The Wedding Day",
-    title: "Save the Moment",
+    smallText: "Join Us",
+    title: "Wedding Details",
 
     notice:
-      "We would be delighted to have you celebrate this special day with us. Please find the event details below.",
+      "We would love for you to join us as we celebrate. Here are the details of our special day.",
 
     ceremony: wedding.ceremony,
     reception: wedding.reception,
@@ -180,7 +180,7 @@ const scenes = {
   title: "Our Journey",
 
   intro:
-    "Before this invitation became a possibility, there were ordinary days, unexpected adventures, and countless moments that slowly became ours.",
+    "Our story is made up of ordinary days, little adventures, and countless moments that became special because we shared them.",
 
   images: [
     "images/adventures/01.webp",
@@ -223,7 +223,7 @@ const scenes = {
     "We did not arrive here through one perfect moment. We arrived through all the small moments in which we continued choosing each other.",
 
   finalText:
-    "And now, we look forward to taking this next step surrounded by the people who have been part of our lives.",
+    "And now, we are excited to begin this next chapter surrounded by the people we love.",
 
   next: "guestDetails"
 },
@@ -251,7 +251,7 @@ const scenes = {
     title: "With Love",
 
     body:
-      "Thank you for being part of our story. We look forward to celebrating this meaningful day with you.",
+      "Your presence will mean so much to us. We cannot wait to celebrate with you.",
 
     signature:
       `${wedding.couple.groomFirstName} & ${wedding.couple.brideFirstName}`,
