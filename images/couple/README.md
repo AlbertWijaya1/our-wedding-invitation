@@ -26,3 +26,15 @@ Each portrait has its own `objectPosition` setting in `data/scenes.js`:
 - The first number moves the crop left/right; the second moves it up/down.
 
 For small adjustments, change the second number a little at a time, for example `"50% 12%"` or `"50% 20%"`. Albert and Novia can use different values. These settings do not edit or reduce the original image.
+
+
+## Adjust portrait zoom (without editing the photo)
+
+Beside each `objectPosition` line in `data/scenes.js`, there is a `zoom` setting:
+
+- `zoom: 1.0` — normal size, no extra zoom.
+- `zoom: 1.1` — 10% closer.
+- `zoom: 1.2` — 20% closer.
+- `zoom: 1.3` — 30% closer.
+
+Use small changes such as 1.05 or 1.10. Albert and Novia can have different zoom values. Keep zoom at 1.0 or higher so the circular frame remains filled.
