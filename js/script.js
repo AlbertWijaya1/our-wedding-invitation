@@ -1484,7 +1484,7 @@ if (scene.type === "weddingWishes") {
       wishesForm.method = "POST";
       wishesForm.target = "weddingWishesSubmitFrame";
 
-      wishesSubmissionTimeout = window.setTimeout(() => {
+      wishSubmissionTimeout = window.setTimeout(() => {
         if (!waitingForWish) return;
         pendingWish = null;
         finishWishSubmission(
