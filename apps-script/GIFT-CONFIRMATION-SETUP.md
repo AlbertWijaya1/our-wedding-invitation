@@ -1,35 +1,42 @@
 # Wedding Gift Confirmation setup
 
-This feature reuses the existing Wedding Wishes Apps Script web app URL and the same private Google spreadsheet. It writes submissions to a separate tab named **Gift Confirmations**. Gift confirmations are never included in the public Wedding Wishes feed.
+This update adds Gift Confirmation to the existing Wedding Wishes web app. It does not create a new Apps Script project, spreadsheet, or Web App URL.
 
-## Important: update the existing deployed Apps Script
+The existing private spreadsheet is reused. The existing Gift Confirmations tab must keep its current six columns and existing rows:
 
-The website form uses the same `/exec` URL already configured for Wedding Wishes. The Apps Script must be updated and redeployed before the gift form can save submissions.
+`Submitted At | Guest Name | Gift Type | Shipment Destination | Amount (IDR) | Additional Notes`
 
-1. Open the Google Apps Script project that currently serves the Wedding Wishes URL.
-2. Open its existing `Code.gs` (or the file containing the Wedding Wishes API).
-3. Before replacing anything, note the current value of `SPREADSHEET_ID`. Keep that exact spreadsheet ID. Do not use the placeholder value from this repository.
-4. Copy the complete updated contents of [WeddingWishes.gs](./WeddingWishes.gs) into that existing Apps Script project. If you keep multiple script files, make sure there is only one definition of `doGet`, `doPost`, and `SPREADSHEET_ID`.
-5. Confirm `SPREADSHEET_ID` still contains the ID of the existing private RSVP/Wedding Wishes spreadsheet.
-6. Click **Deploy → Manage deployments**.
-7. Edit the existing Web app deployment (pencil icon), choose **New version**, and click **Deploy**. Keep the same Web app URL and permissions (execute as you; access available to anyone).
-8. The website already posts to that existing URL. No new URL needs to be added to the website.
+New website submissions use the same layout. Optional courier/tracking details are saved in Shipment Destination. The final Additional Notes column is left blank for website submissions. Gift confirmations are never included in the public Wedding Wishes feed.
 
-## What guests submit
+## Before you edit Apps Script
 
-- Guest name (pre-filled and locked when the invitation link contains `?to=Guest Name`)
-- Gift type: **Bank transfer** or **Physical gift / delivery**
-- Amount in IDR (required for bank transfer; hidden for physical gifts)
-- Optional courier / tracking details for physical gifts
+1. Keep the existing Apps Script project and spreadsheet.
+2. Make a backup copy of the current contents of all three script files.
+3. Do not change or redeploy the separate RSVP Web App deployment.
 
-## Spreadsheet tab
+## Update the existing Wedding Wishes deployment
 
-The first successful submission automatically creates **Gift Confirmations** with these columns:
+1. In Apps Script, open **Albert & Novia Wedding Wishes**, the file containing the Wedding Wishes API.
+2. Open the prepared `WeddingWishes.gs` file in this repository and copy all its contents.
+3. Return to Apps Script. Click inside the Wedding Wishes code editor, press **Ctrl+A**, then **Ctrl+V** to replace its contents. Save.
+4. The project also has `Code.gs` (RSVP) and a Gift System file. They contain their own `doGet()` / `doPost()` functions. Before deploying, remove those duplicate entry-point definitions from the project so only the Wedding Wishes file defines `doGet` and `doPost`. Do not delete the RSVP spreadsheet data.
+5. Click **Deploy → Manage deployments**.
+6. Find the deployment whose URL matches the existing Wedding Wishes URL in `data/scenes.js`. Click its pencil icon.
+7. For **Version**, choose **New version**, then click **Deploy**. Keep the same execution/access settings and use the same deployment. Do not choose **New deployment**.
+8. Do not change either URL in `data/scenes.js`. RSVP remains separate, and Gift Confirmation already uses the Wedding Wishes URL.
 
-`Timestamp | Guest Name | Gift Type | Amount (IDR) | Delivery Details | Status`
+## Test
 
-The Status is `REPORTED`: it means the guest submitted a confirmation. It does not mean the transfer or parcel has been independently verified. Keep the spreadsheet private.
+1. Open the invitation website using a clearly labelled test guest name.
+2. Submit a test Wedding Wish and confirm it appears in the public wishes list.
+3. Submit a test Gift Confirmation with a test guest name and a small test amount. Do not make a real bank transfer.
+4. Confirm a new row appears in Gift Confirmations and all old rows remain.
+5. Confirm gift details do not appear in the public Wedding Wishes list.
+6. Delete only the test rows after checking.
 
-## Test safely
+## Important
 
-After redeploying the Apps Script, test from the local invitation with a clearly identifiable test guest and a small test amount. Confirm a row appears in **Gift Confirmations** and that the existing Wedding Wishes list still loads. Remove the test row afterwards. Do not use a real guest submission as the first test.
+- The RSVP endpoint is a separate, already deployed version. Do not redeploy it.
+- The gift form uses the current website values: **Bank transfer** and **Physical gift**.
+- A gift submission is a guest report, not independent verification of receipt.
+- If you cannot safely identify the duplicate entry-point functions, stop and send a screenshot rather than guessing.
