@@ -921,7 +921,7 @@ preloadInvitationEnvelopeAssets();
                       </fieldset>
                       <div class="gift-amount-field" id="giftAmountField">
                         <label for="giftConfirmationAmount">Amount (IDR)</label>
-                        <input id="giftConfirmationAmount" name="amount" type="number" min="1" max="1000000000" step="1000" inputmode="numeric" placeholder="e.g. 500000" required>
+                        <input id="giftConfirmationAmount" name="amount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="e.g. 500000" required>
                       </div>
                       <div class="gift-delivery-field" id="giftDeliveryField" hidden>
                         <label for="giftConfirmationDelivery">Shipment / delivery details (optional)</label>
