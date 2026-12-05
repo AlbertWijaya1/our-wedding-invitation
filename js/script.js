@@ -1582,7 +1582,10 @@ if (scene.type === "guestDetails" && scene.gift && scene.gift.enabled) {
       }
     };
     window.addEventListener("message", (event) => {
-      if (event.source !== giftFrame.contentWindow || !event.data || event.data.type !== "wedding-gift-confirmation" || !waitingForGift) return;
+      // Apps Script HTML Service may postMessage through its sandbox wrapper,
+      // so event.source is not always the named form iframe's contentWindow.
+      // Only handle our specific response while a gift submission is pending.
+      if (!event.data || event.data.type !== "wedding-gift-confirmation" || !waitingForGift) return;
       finishGiftSubmission(event.data.ok === true, event.data.ok === true
         ? "Thank you! Your gift confirmation has been sent privately to us."
         : "We could not save your confirmation. Please check your details and try again.");
