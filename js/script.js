@@ -477,6 +477,8 @@ preloadInvitationEnvelopeAssets();
     if (scene.type === "formalInvitation") {
 
       const invitedGuestName = getInvitedGuestName();
+      const invitedGuestNameRaw = getInvitedGuestNameRaw();
+      const escapedGiftGuestName = invitedGuestNameRaw ? escapeHtml(invitedGuestNameRaw) : "";
 
       section.innerHTML = `
         <div class="formal-invitation-card">
@@ -904,6 +906,34 @@ preloadInvitationEnvelopeAssets();
                       `
                       : ""
                   }
+
+                  <div class="gift-confirmation-panel">
+                    <p class="guest-detail-label">Gift Confirmation</p>
+                    <h3>Have You Sent a Gift?</h3>
+                    <p class="gift-confirmation-intro">If you have sent us a gift, kindly let us know so we can keep track and thank you personally.</p>
+                    <form class="gift-confirmation-form" id="giftConfirmationForm" method="POST" target="giftConfirmationFrame">
+                      <label for="giftConfirmationName">Name</label>
+                      <input id="giftConfirmationName" name="guestName" type="text" maxlength="80" required autocomplete="name" value="${escapedGiftGuestName}" placeholder="Your name" ${invitedGuestNameRaw ? "readonly" : ""}>
+                      <fieldset class="gift-type-options">
+                        <legend>Gift Type</legend>
+                        <label class="gift-radio-option"><input type="radio" name="giftType" value="Bank transfer" checked><span>Bank transfer</span></label>
+                        <label class="gift-radio-option"><input type="radio" name="giftType" value="Physical gift"><span>Physical gift / delivery</span></label>
+                      </fieldset>
+                      <div class="gift-amount-field" id="giftAmountField">
+                        <label for="giftConfirmationAmount">Amount (IDR)</label>
+                        <input id="giftConfirmationAmount" name="amount" type="number" min="1" max="1000000000" step="1000" inputmode="numeric" placeholder="e.g. 500000" required>
+                      </div>
+                      <div class="gift-delivery-field" id="giftDeliveryField" hidden>
+                        <label for="giftConfirmationDelivery">Shipment / delivery details (optional)</label>
+                        <input id="giftConfirmationDelivery" name="deliveryDetails" type="text" maxlength="180" placeholder="Courier or tracking details">
+                      </div>
+                      <div class="gift-confirmation-honeypot" aria-hidden="true"><label for="giftConfirmationWebsite">Leave this field empty</label><input id="giftConfirmationWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+                      <input type="hidden" name="action" value="gift">
+                      <button class="guest-action-button gift-confirmation-submit" type="submit">Submit Confirmation</button>
+                      <p class="gift-confirmation-status" id="giftConfirmationStatus" role="status" aria-live="polite">Your confirmation will be sent privately to us.</p>
+                    </form>
+                    <iframe name="giftConfirmationFrame" id="giftConfirmationFrame" title="Gift confirmation submission" class="rsvp-hidden-frame"></iframe>
+                  </div>
 
                 </article>
               `
@@ -1502,6 +1532,89 @@ if (scene.type === "weddingWishes") {
   }
 }
 
+// Private gift confirmations are written to a separate tab in the existing spreadsheet.
+if (scene.type === "guestDetails" && scene.gift && scene.gift.enabled) {
+  const giftApiUrl = String(scene.giftConfirmationUrl || "").trim();
+  const giftForm = section.querySelector("#giftConfirmationForm");
+  const giftFrame = section.querySelector("#giftConfirmationFrame");
+  const giftStatus = section.querySelector("#giftConfirmationStatus");
+  const giftSubmit = section.querySelector(".gift-confirmation-submit");
+  const giftAmountField = section.querySelector("#giftAmountField");
+  const giftAmountInput = section.querySelector("#giftConfirmationAmount");
+  const giftDeliveryField = section.querySelector("#giftDeliveryField");
+  const giftNameInput = section.querySelector("#giftConfirmationName");
+  const giftWebsiteInput = section.querySelector("#giftConfirmationWebsite");
+  const giftTypeInputs = Array.from(section.querySelectorAll('input[name="giftType"]'));
+  const selectedGiftType = () => giftTypeInputs.find((input) => input.checked)?.value || "Bank transfer";
+  const setGiftStatus = (message, state = "") => {
+    if (!giftStatus) return;
+    giftStatus.textContent = message;
+    giftStatus.classList.toggle("is-success", state === "success");
+    giftStatus.classList.toggle("is-error", state === "error");
+  };
+  const updateGiftFields = () => {
+    const physical = selectedGiftType() === "Physical gift";
+    if (giftAmountField) giftAmountField.hidden = physical;
+    if (giftAmountInput) giftAmountInput.required = !physical;
+    if (giftDeliveryField) giftDeliveryField.hidden = !physical;
+  };
+  giftTypeInputs.forEach((input) => input.addEventListener("change", updateGiftFields));
+  updateGiftFields();
+
+  if (!giftApiUrl && giftSubmit) {
+    giftSubmit.disabled = true;
+    setGiftStatus("Gift confirmation is not available yet.", "error");
+  }
+
+  if (giftForm && giftFrame && giftSubmit && giftApiUrl) {
+    let waitingForGift = false;
+    let giftTimeout = null;
+    const finishGiftSubmission = (success, message) => {
+      waitingForGift = false;
+      if (giftTimeout) { window.clearTimeout(giftTimeout); giftTimeout = null; }
+      giftSubmit.disabled = false;
+      giftSubmit.textContent = "Submit Confirmation";
+      setGiftStatus(message, success ? "success" : "error");
+      if (success) {
+        giftForm.reset();
+        if (giftNameInput && giftNameInput.readOnly) giftNameInput.value = getInvitedGuestNameRaw();
+        updateGiftFields();
+      }
+    };
+    window.addEventListener("message", (event) => {
+      if (event.source !== giftFrame.contentWindow || !event.data || event.data.type !== "wedding-gift-confirmation" || !waitingForGift) return;
+      finishGiftSubmission(event.data.ok === true, event.data.ok === true
+        ? "Thank you! Your gift confirmation has been sent privately to us."
+        : "We could not save your confirmation. Please check your details and try again.");
+    });
+    giftForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (waitingForGift) return;
+      if (giftWebsiteInput && giftWebsiteInput.value.trim()) { setGiftStatus("Thank you!", "success"); return; }
+      const name = giftNameInput ? giftNameInput.value.trim() : "";
+      const giftType = selectedGiftType();
+      const amount = giftAmountInput ? giftAmountInput.value.trim() : "";
+      if (!name || (giftType === "Bank transfer" && (!amount || Number(amount) <= 0))) {
+        setGiftStatus("Please enter your name and the transfer amount.", "error");
+        return;
+      }
+      let endpoint;
+      try { endpoint = new URL(giftApiUrl); if (endpoint.protocol !== "https:") throw new Error("HTTPS is required."); }
+      catch (_) { setGiftStatus("Gift confirmation is not configured correctly.", "error"); return; }
+      waitingForGift = true;
+      giftSubmit.disabled = true;
+      giftSubmit.textContent = "Submitting...";
+      setGiftStatus("Sending your confirmation...");
+      giftForm.action = endpoint.toString();
+      giftForm.method = "POST";
+      giftForm.target = "giftConfirmationFrame";
+      giftTimeout = window.setTimeout(() => {
+        if (waitingForGift) finishGiftSubmission(false, "We could not confirm your submission. Please try again.");
+      }, 20000);
+      giftForm.submit();
+    });
+  }
+}
 // Open Google Calendar with the confirmed reception details prefilled.
 // "Until Finished" has no fixed end time, so this is a date reminder with the
 // 6:30 PM WIB start stated clearly in the event title and description.
