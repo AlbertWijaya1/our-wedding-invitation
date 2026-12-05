@@ -1,12 +1,12 @@
 /**
  * Albert & Novia — Wedding Wishes API
  *
- * Deploy this as a NEW standalone Apps Script web app.
+ * Updated source for the EXISTING Wedding Wishes web-app deployment.
  * It writes to a private Google Sheet tab named "Wedding Wishes".
  *
  * Required setup:
- * 1. Set SPREADSHEET_ID to the ID from your Google Sheet URL.
- * 2. Deploy as a Web app, executing as you, accessible to Anyone.
+ * Keep the existing SPREADSHEET_ID from your current Apps Script project.
+ * Update the existing deployment; do not create a new Web App URL.
  *
  * Publicly returned fields are only guest name, wish text and timestamp.
  * The spreadsheet itself remains private.
@@ -119,7 +119,7 @@ function doPost(e) {
  * They are never returned by the public Wedding Wishes list endpoint.
  */
 const GIFT_CONFIRMATIONS_SHEET_NAME = "Gift Confirmations";
-const GIFT_CONFIRMATIONS_HEADERS = ["Timestamp", "Guest Name", "Gift Type", "Amount (IDR)", "Delivery Details", "Status"];
+const GIFT_CONFIRMATIONS_HEADERS = ["Submitted At", "Guest Name", "Gift Type", "Shipment Destination", "Amount (IDR)", "Additional Notes"];
 
 function handleGiftConfirmation_(parameters) {
   if (String(parameters.website || "").trim() !== "") {
@@ -156,7 +156,7 @@ function handleGiftConfirmation_(parameters) {
       sheet.appendRow(GIFT_CONFIRMATIONS_HEADERS);
       sheet.setFrozenRows(1);
     }
-    sheet.appendRow([new Date(), name, giftType, amount, deliveryDetails, "REPORTED"]);
+    // Preserve the existing six-column Gift Confirmations layout and all existing rows.\n    // Optional courier/tracking details are saved in Shipment Destination.\n    sheet.appendRow([new Date(), name, giftType, deliveryDetails, amount, ""]);
     SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
