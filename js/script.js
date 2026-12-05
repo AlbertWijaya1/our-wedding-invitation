@@ -477,8 +477,6 @@ preloadInvitationEnvelopeAssets();
     if (scene.type === "formalInvitation") {
 
       const invitedGuestName = getInvitedGuestName();
-      const invitedGuestNameRaw = getInvitedGuestNameRaw();
-      const escapedGiftGuestName = invitedGuestNameRaw ? escapeHtml(invitedGuestNameRaw) : "";
 
       section.innerHTML = `
         <div class="formal-invitation-card">
@@ -729,6 +727,8 @@ preloadInvitationEnvelopeAssets();
         } else if (scene.type === "guestDetails") {
 
       const invitedGuestName = getInvitedGuestName();
+      const invitedGuestNameRaw = getInvitedGuestNameRaw();
+      const escapedGiftGuestName = invitedGuestNameRaw ? escapeHtml(invitedGuestNameRaw) : "";
 
       const hasRsvpLink =
         scene.rsvp.formLink ||
