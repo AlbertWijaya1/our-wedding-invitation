@@ -156,7 +156,9 @@ function handleGiftConfirmation_(parameters) {
       sheet.appendRow(GIFT_CONFIRMATIONS_HEADERS);
       sheet.setFrozenRows(1);
     }
-    // Preserve the existing six-column Gift Confirmations layout and all existing rows.\n    // Optional courier/tracking details are saved in Shipment Destination.\n    sheet.appendRow([new Date(), name, giftType, deliveryDetails, amount, ""]);
+    // Preserve the existing six-column Gift Confirmations layout and all existing rows.
+    // Optional courier/tracking details are saved in Shipment Destination.
+    sheet.appendRow([new Date(), name, giftType, deliveryDetails, amount, ""]);
     SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
