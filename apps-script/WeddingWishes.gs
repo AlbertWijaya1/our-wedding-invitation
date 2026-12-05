@@ -1,12 +1,12 @@
 /**
  * Albert & Novia — Wedding Wishes API
  *
- * Deploy this as a NEW standalone Apps Script web app.
+ * Updated source for the EXISTING Wedding Wishes web-app deployment.
  * It writes to a private Google Sheet tab named "Wedding Wishes".
  *
  * Required setup:
- * 1. Set SPREADSHEET_ID to the ID from your Google Sheet URL.
- * 2. Deploy as a Web app, executing as you, accessible to Anyone.
+ * Keep the existing SPREADSHEET_ID from your current Apps Script project.
+ * Update the existing deployment; do not create a new Web App URL.
  *
  * Publicly returned fields are only guest name, wish text and timestamp.
  * The spreadsheet itself remains private.
@@ -59,6 +59,10 @@ function doPost(e) {
     const parameters = (e && e.parameter) || {};
     const action = String(parameters.action || "");
 
+    if (action === "gift") {
+      return handleGiftConfirmation_(parameters);
+    }
+
     if (action !== "add") {
       return htmlOutput_("This request could not be processed.");
     }
@@ -108,6 +112,74 @@ function doPost(e) {
     console.error(error);
     return htmlOutput_("Sorry, we could not save your wish. Please try again.");
   }
+}
+
+/**
+ * Gift confirmations are stored privately in a separate tab of the same spreadsheet.
+ * They are never returned by the public Wedding Wishes list endpoint.
+ */
+const GIFT_CONFIRMATIONS_SHEET_NAME = "Gift Confirmations";
+const GIFT_CONFIRMATIONS_HEADERS = ["Submitted At", "Guest Name", "Gift Type", "Shipment Destination", "Amount (IDR)", "Additional Notes"];
+
+function handleGiftConfirmation_(parameters) {
+  if (String(parameters.website || "").trim() !== "") {
+    return giftResultOutput_(true, "Thank you.");
+  }
+
+  const name = cleanName_(parameters.guestName);
+  const giftType = String(parameters.giftType || "").trim();
+  const amountText = String(parameters.amount || "").trim();
+  const deliveryDetails = String(parameters.deliveryDetails || "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, 180);
+
+  if (!name || (giftType !== "Bank transfer" && giftType !== "Physical gift")) {
+    return giftResultOutput_(false, "Please check the required details.");
+  }
+
+  let amount = "";
+  if (giftType === "Bank transfer") {
+    amount = Number(amountText);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
+      return giftResultOutput_(false, "Please enter a valid transfer amount.");
+    }
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sheet = spreadsheet.getSheetByName(GIFT_CONFIRMATIONS_SHEET_NAME);
+    if (!sheet) sheet = spreadsheet.insertSheet(GIFT_CONFIRMATIONS_SHEET_NAME);
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(GIFT_CONFIRMATIONS_HEADERS);
+      sheet.setFrozenRows(1);
+    }
+    // Preserve the existing six-column Gift Confirmations layout and all existing rows.
+    // Optional courier/tracking details are saved in Shipment Destination.
+    sheet.appendRow([new Date(), name, giftType, deliveryDetails, amount, ""]);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+
+  return giftResultOutput_(true, "Thank you. Your confirmation has been recorded.");
+}
+
+function giftResultOutput_(ok, message) {
+  const payload = JSON.stringify({
+    type: "wedding-gift-confirmation",
+    ok: Boolean(ok),
+    message: String(message || "")
+  }).replace(/</g, "\\u003c");
+  return HtmlService
+    .createHtmlOutput(
+      "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'></head>" +
+      "<body><p>" + String(message || "Thank you.") + "</p>" +
+      "<script>window.parent.postMessage(" + payload + ", '*');</script></body></html>"
+    )
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function getWishesSheet_() {
