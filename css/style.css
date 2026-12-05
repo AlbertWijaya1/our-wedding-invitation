@@ -8098,3 +8098,98 @@ html[data-wedding-theme="chinese-luxury"] .formal-invitation-person::after {
   }
 }
 
+
+
+/* Wedding gift confirmation */
+.gift-confirmation-panel {
+  margin-top: 28px;
+  padding: 22px 18px;
+  border: 1px solid rgba(184,137,50,0.3);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(255,253,247,0.92), rgba(246,237,222,0.86));
+  text-align: left;
+}
+.gift-confirmation-panel h3 {
+  margin: 5px 0 8px;
+  color: #762b29;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.65rem, 5vw, 2rem);
+  font-weight: 500;
+  text-align: center;
+}
+.gift-confirmation-intro {
+  margin: 0 auto 18px;
+  color: #896f5a;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.gift-confirmation-form { display: flex; flex-direction: column; gap: 9px; }
+.gift-confirmation-form > label,
+.gift-amount-field > label,
+.gift-delivery-field > label {
+  margin-top: 8px;
+  color: #805d4c;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gift-confirmation-form input[type="text"],
+.gift-confirmation-form input[type="number"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid rgba(184,137,50,0.42);
+  border-radius: 9px;
+  background: rgba(255,255,255,0.8);
+  color: #572522;
+  font: 1rem "Cormorant Garamond", Georgia, serif;
+}
+.gift-confirmation-form input:focus {
+  outline: 2px solid rgba(145,43,42,0.15);
+  border-color: #91402f;
+}
+.gift-type-options { margin: 10px 0 4px; padding: 0; border: 0; }
+.gift-type-options legend {
+  margin-bottom: 8px;
+  color: #805d4c;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gift-radio-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 9px 0;
+  color: #66584e;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.05rem;
+}
+.gift-radio-option input { accent-color: #8a302c; }
+.gift-amount-field, .gift-delivery-field { display: flex; flex-direction: column; gap: 8px; }
+.gift-confirmation-submit { width: 100%; margin-top: 8px; }
+.gift-confirmation-status {
+  min-height: 1.4em;
+  margin: 5px 0 0;
+  color: #8b7968;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.98rem;
+  text-align: center;
+}
+.gift-confirmation-status.is-success { color: #486447; font-weight: 600; }
+.gift-confirmation-status.is-error { color: #a52b2d; }
+.gift-confirmation-honeypot {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important;
+}
