@@ -130,7 +130,7 @@ function handleGiftConfirmation_(parameters) {
   const giftType = String(parameters.giftType || "").trim();
   const amountText = String(parameters.amount || "").trim();
   const deliveryDetails = String(parameters.deliveryDetails || "")
-    .replace(/[\\u0000-\\u001F\\u007F]/g, "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
     .trim()
     .slice(0, 180);
 
