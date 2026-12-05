@@ -18,12 +18,12 @@ New website submissions use the same layout. Optional courier/tracking details a
 
 1. In Apps Script, open **Albert & Novia Wedding Wishes**, the file containing the Wedding Wishes API.
 2. Open the prepared `WeddingWishes.gs` file in this repository and copy all its contents.
-3. Return to Apps Script. Click inside the Wedding Wishes code editor, press **Ctrl+A**, then **Ctrl+V** to replace its contents. Save.
-4. The project also has `Code.gs` (RSVP) and a Gift System file. They contain their own `doGet()` / `doPost()` functions. Before deploying, remove those duplicate entry-point definitions from the project so only the Wedding Wishes file defines `doGet` and `doPost`. Do not delete the RSVP spreadsheet data.
-5. Click **Deploy → Manage deployments**.
-6. Find the deployment whose URL matches the existing Wedding Wishes URL in `data/scenes.js`. Click its pencil icon.
-7. For **Version**, choose **New version**, then click **Deploy**. Keep the same execution/access settings and use the same deployment. Do not choose **New deployment**.
-8. Do not change either URL in `data/scenes.js`. RSVP remains separate, and Gift Confirmation already uses the Wedding Wishes URL.
+3. Return to Apps Script. Click inside the Wedding Wishes code editor, press **Ctrl+A**, then **Ctrl+V** to replace its contents.\n4. In the pasted code, find `PASTE_YOUR_GOOGLE_SHEET_ID_HERE` and replace it with the exact spreadsheet ID from your existing Wedding Wishes file (the ID you provided earlier). Keep the quotation marks. Save.
+5. The project also has `Code.gs` (RSVP) and a Gift System file. Back up both files first. Then delete those two old files from this Apps Script project (click the three dots beside each file name → **Delete**) so only the Wedding Wishes file defines `doGet()` and `doPost()`. This does not delete spreadsheet rows. The already-published RSVP deployment keeps running its previously deployed version; do not create or deploy a new RSVP version.
+6. Click **Deploy → Manage deployments**.
+7. Find the deployment whose URL matches the existing Wedding Wishes URL in `data/scenes.js`. Click its pencil icon.
+8. For **Version**, choose **New version**, then click **Deploy**. Keep the same execution/access settings and use the same deployment. Do not choose **New deployment**.
+9. Do not change either URL in `data/scenes.js`. RSVP remains separate, and Gift Confirmation already uses the Wedding Wishes URL.
 
 ## Test
 
