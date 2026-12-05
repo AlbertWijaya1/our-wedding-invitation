@@ -132,8 +132,8 @@ preloadInvitationEnvelopeAssets();
           invitedGuestName
             ? `
               <div class="wedding-guest-introduction">
-                <span>Especially for</span>
-                <strong>${invitedGuestName}</strong>
+                <span>Dear</span>
+                <strong>${invitedGuestName},</strong>
               </div>
             `
             : ""
