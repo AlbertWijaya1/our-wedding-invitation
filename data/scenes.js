@@ -107,7 +107,7 @@ const scenes = {
   },
   memoryBox: {
     type: "box",
-    smallText: "A little something for you",
+    smallText: "A Special Invitation",
     title: `${wedding.couple.groomFirstName} & ${wedding.couple.brideFirstName}`,
     body: "Tap the envelope to open your invitation.",
     next: "chapterIntro"
