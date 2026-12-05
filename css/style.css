@@ -8193,3 +8193,6 @@ html[data-wedding-theme="chinese-luxury"] .formal-invitation-person::after {
   clip: rect(0,0,0,0) !important;
   white-space: nowrap !important;
 }
+
+.gift-amount-field[hidden],
+.gift-delivery-field[hidden] { display: none !important; }
