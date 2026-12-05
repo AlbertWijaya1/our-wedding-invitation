@@ -243,6 +243,7 @@ const scenes = {
     dressCode: wedding.dressCode,
     rsvp: wedding.rsvp,
     gift: wedding.gift,
+    giftConfirmationUrl: wedding.wishes.webAppUrl,
 
     next: "futurePromise"
   },
