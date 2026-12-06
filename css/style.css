@@ -8196,3 +8196,11 @@ html[data-wedding-theme="chinese-luxury"] .formal-invitation-person::after {
 
 .gift-amount-field[hidden],
 .gift-delivery-field[hidden] { display: none !important; }
+
+
+/* Remove the faint double-happiness watermark that creates an inner square
+   behind the names on the formal invitation. Keep the outer paper border. */
+html[data-wedding-theme="chinese-luxury"] .formal-invitation-card::before {
+  content: none !important;
+  display: none !important;
+}
