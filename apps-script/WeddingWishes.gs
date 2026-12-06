@@ -177,7 +177,7 @@ function giftResultOutput_(ok, message) {
     .createHtmlOutput(
       "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'></head>" +
       "<body><p>" + String(message || "Thank you.") + "</p>" +
-      "<script>window.parent.postMessage(" + payload + ", '*');</script></body></html>"
+      "<script>window.top.postMessage(" + payload + ", '*');</script></body></html>"
     )
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
