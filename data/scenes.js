@@ -141,7 +141,7 @@ const scenes = {
         fullName: "Albert Wijaya",
         relationship: "The Son of",
         parents: "Stefanus Antony & Dewi Sarawatie",
-        image: "images/couple/albert.jpg",
+        image: "images/couple/albert.webp",
         moveX: 2,
         moveY: 25,
         zoom: 1.0
@@ -152,7 +152,7 @@ const scenes = {
         fullName: "Novia Victoria",
         relationship: "The Daughter of",
         parents: "Bakar Tan & Melly",
-        image: "images/couple/novia.jpg",
+        image: "images/couple/novia.webp",
         moveX: -15,
         moveY: 45,
         zoom: 2.2
