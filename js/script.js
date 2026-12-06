@@ -546,7 +546,8 @@ preloadInvitationEnvelopeAssets();
                       src="${profile.image}"
                       alt="Portrait of ${profile.fullName}"
                       style="--portrait-move-x: ${profile.moveX ?? 0}%; --portrait-move-y: ${profile.moveY ?? 0}%; --portrait-zoom: ${profile.zoom ?? 1}"
-                      loading="lazy"
+                      loading="eager"
+                      fetchpriority="${index === 0 ? "high" : "auto"}"
                       decoding="async"
                     >
                   </div>
