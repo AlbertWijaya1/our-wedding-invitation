@@ -2520,13 +2520,15 @@ section.querySelectorAll(".couple-profile-portrait img").forEach((image) => {
     },
 
     rememberPlaybackBeforeHide() {
-      const trackIsPlaying = Boolean(
-        !this.isMuted && this.currentTrack && !this.currentTrack.paused
-      );
+      // This player has no separate pause control: if a track has started
+      // and the guest has not muted it, music is intended to continue.
+      // Check intent rather than track.paused because browsers may suspend
+      // audio immediately before or during the page visibility event.
+      const musicShouldContinue = Boolean(!this.isMuted && this.currentTrack);
 
-      // Preserve a previously recorded playing state if both pagehide and
-      // visibilitychange fire during the same navigation.
-      this.wasPlayingBeforeHide = this.wasPlayingBeforeHide || trackIsPlaying;
+      // Preserve the state if both pagehide and visibilitychange fire.
+      this.wasPlayingBeforeHide =
+        this.wasPlayingBeforeHide || musicShouldContinue;
     },
 
     async resumeAfterReturn() {
