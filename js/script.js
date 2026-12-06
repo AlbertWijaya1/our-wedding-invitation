@@ -1665,9 +1665,12 @@ if (scene.type === "weddingDetails" && wedding.projectStatus !== "concept") {
         ctz: "Asia/Jakarta"
       });
 
-      window.location.assign(
-        "https://calendar.google.com/calendar/render?" + parameters.toString()
-      );
+      const calendarUrl =
+        "https://calendar.google.com/calendar/render?" + parameters.toString();
+
+      // Keep the invitation open in its current tab so guests can return
+      // without navigating away from the page and interrupting the music.
+      window.open(calendarUrl, "_blank", "noopener,noreferrer");
     });
   }
 }
@@ -2397,6 +2400,7 @@ section.querySelectorAll(".couple-profile-portrait img").forEach((image) => {
     currentTrack: null,
     targetVolume: 0.35,
     isMuted: false,
+    wasPlayingBeforeHide: false,
     fadeTimer: null,
     volumeFadeTimer: null,
 
@@ -2483,6 +2487,21 @@ section.querySelectorAll(".couple-profile-portrait img").forEach((image) => {
     },
 
     toggleMute() {
+      // If the browser suspended audio while the guest was away, one tap
+      // should resume it rather than requiring a mute/unmute cycle.
+      if (!this.isMuted && this.currentTrack && this.currentTrack.paused) {
+        this.currentTrack.play()
+          .then(() => {
+            if (!this.isMuted && this.currentTrack) {
+              musicToggle.classList.add("playing");
+            }
+          })
+          .catch(error => {
+            console.warn("Background music could not resume:", error);
+          });
+        return;
+      }
+
       this.isMuted = !this.isMuted;
 
       if (this.isMuted) {
@@ -2490,12 +2509,43 @@ section.querySelectorAll(".couple-profile-portrait img").forEach((image) => {
         musicToggle.classList.remove("playing");
       } else {
         if (this.currentTrack) {
-          this.currentTrack.play().catch(() => {});
+          this.currentTrack.play()
+            .then(() => musicToggle.classList.add("playing"))
+            .catch(error => console.warn("Background music could not start:", error));
           this.currentTrack.volume = this.targetVolume;
-          musicToggle.classList.add("playing");
         } else {
           this.play("act1");
         }
+      }
+    },
+
+    rememberPlaybackBeforeHide() {
+      const trackIsPlaying = Boolean(
+        !this.isMuted && this.currentTrack && !this.currentTrack.paused
+      );
+
+      // Preserve a previously recorded playing state if both pagehide and
+      // visibilitychange fire during the same navigation.
+      this.wasPlayingBeforeHide = this.wasPlayingBeforeHide || trackIsPlaying;
+    },
+
+    async resumeAfterReturn() {
+      if (!this.wasPlayingBeforeHide) return;
+
+      this.wasPlayingBeforeHide = false;
+
+      const track = this.currentTrack;
+      if (this.isMuted || !track) return;
+
+      try {
+        await track.play();
+        if (!this.isMuted && this.currentTrack === track) {
+          musicToggle.classList.add("playing");
+        }
+      } catch (error) {
+        // Some mobile browsers still require a tap after suspending background audio.
+        musicToggle.classList.remove("playing");
+        console.warn("Background music needs a tap to resume:", error);
       }
     },
 
@@ -2533,6 +2583,26 @@ section.querySelectorAll(".couple-profile-portrait img").forEach((image) => {
   };
 
   SoundDirector.init();
+
+  // Remember whether music was actually playing before the invitation was
+  // backgrounded, then resume that same track when the guest returns.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      SoundDirector.rememberPlaybackBeforeHide();
+    } else {
+      SoundDirector.resumeAfterReturn();
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    SoundDirector.rememberPlaybackBeforeHide();
+  });
+
+  window.addEventListener("pageshow", () => {
+    if (!document.hidden) {
+      SoundDirector.resumeAfterReturn();
+    }
+  });
 
   function startBackgroundMusic() {
     SoundDirector.play("act1");
