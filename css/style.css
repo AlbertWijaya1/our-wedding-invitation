@@ -4417,7 +4417,7 @@ html[data-wedding-theme="chinese-luxury"] body:has(#memoryBoxBtn)::before {
 .invitation-reveal-glow {
   animation:
     invitationGoldBloom
-    1.5s
+    1.35s
     cubic-bezier(.2, .7, .2, 1)
     forwards;
 }
@@ -4517,9 +4517,9 @@ html[data-wedding-theme="chinese-luxury"] body:has(#memoryBoxBtn)::before {
 .invitation-paper {
   animation:
     invitationPaperUnfold
-    1.35s
+    1.2s
     cubic-bezier(.22, .72, .2, 1)
-    0.28s
+    0.22s
     forwards;
 }
 
@@ -4634,9 +4634,9 @@ html[data-wedding-theme="chinese-luxury"] body:has(#memoryBoxBtn)::before {
 .invitation-paper-mark {
   animation:
     invitationMarkAppear
-    0.6s
+    0.5s
     ease
-    1.0s
+    0.85s
     forwards;
 }
 
@@ -4732,9 +4732,9 @@ html[data-wedding-theme="chinese-luxury"] body:has(#memoryBoxBtn)::before {
 .invitation-paper-ornament {
   animation:
     invitationOrnamentAppear
-    0.52s
+    0.45s
     ease
-    1.12s
+    0.95s
     forwards;
 }
 
@@ -4781,9 +4781,9 @@ html[data-wedding-theme="chinese-luxury"] body:has(#memoryBoxBtn)::before {
 .invitation-reveal-wash {
   animation:
     invitationIvoryWash
-    0.42s
+    0.38s
     ease
-    1.55s
+    1.35s
     forwards;
 }
 
@@ -4868,7 +4868,7 @@ html[data-wedding-theme="chinese-luxury"]
   .invitation-reveal-glow {
     animation:
       invitationGoldBloomMobile
-      1.45s
+      1.3s
       cubic-bezier(.2, .7, .2, 1)
       forwards;
   }
@@ -4909,9 +4909,9 @@ html[data-wedding-theme="chinese-luxury"]
   .invitation-paper {
     animation:
       invitationPaperUnfoldMobile
-      1.35s
+      1.2s
       cubic-bezier(.22, .72, .2, 1)
-      0.25s
+      0.2s
       forwards;
   }
 
@@ -4923,9 +4923,9 @@ html[data-wedding-theme="chinese-luxury"]
   .invitation-paper-mark {
     animation:
       invitationMarkAppearMobile
-      0.55s
+      0.48s
       ease
-      1.02s
+      0.88s
       forwards;
   }
 
@@ -4933,9 +4933,9 @@ html[data-wedding-theme="chinese-luxury"]
   .invitation-paper-ornament {
     animation:
       invitationOrnamentAppearMobile
-      0.5s
+      0.44s
       ease
-      1.12s
+      0.98s
       forwards;
   }
 
@@ -4943,9 +4943,9 @@ html[data-wedding-theme="chinese-luxury"]
   .invitation-reveal-wash {
     animation:
       invitationIvoryWashMobile
-      0.42s
+      0.38s
       ease
-      1.55s
+      1.35s
       forwards;
   }
 }
