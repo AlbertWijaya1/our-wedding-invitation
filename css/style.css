@@ -8222,3 +8222,120 @@ html[data-wedding-theme="chinese-luxury"] .formal-invitation-card::before {
   line-height: 1;
   pointer-events: none;
 }
+
+
+/* =========================================================
+   PERSONAL PHOTO COVER — RESPONSIVE DESKTOP / MOBILE
+========================================================= */
+html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(390px, 0.9fr);
+  align-items: stretch;
+  gap: clamp(10px, 1.35vw, 22px);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(10px, 1.5vw, 22px);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 72% 18%, rgba(219,179,111,.16), transparent 44%), linear-gradient(135deg,#f8efdf 0%,#f2e3cc 100%);
+}
+html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover::before,
+html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover::after { display:none; }
+
+.wedding-cover-photo {
+  position:relative; min-width:0;
+  min-height:calc(100svh - 2 * clamp(10px,1.5vw,22px));
+  overflow:hidden; border:1px solid rgba(184,137,50,.22);
+  border-radius:5px; background:#d7c4aa;
+  box-shadow:0 18px 48px rgba(74,43,25,.12);
+}
+.wedding-cover-photo picture,.wedding-cover-photo img { display:block;width:100%;height:100%; }
+.wedding-cover-photo img {
+  position:absolute;inset:0;object-fit:cover;object-position:50% 48%;transform:scale(1.005);
+}
+.wedding-cover-panel {
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-width:0;min-height:calc(100svh - 2 * clamp(10px,1.5vw,22px));
+  padding:clamp(24px,3.2vw,54px);overflow:hidden;
+  border:1px solid rgba(184,137,50,.26);border-radius:5px;
+  background:
+    radial-gradient(ellipse at 50% 24%,rgba(255,255,255,.76),transparent 58%),
+    repeating-linear-gradient(0deg,rgba(166,122,65,.018) 0 1px,transparent 1px 5px),
+    linear-gradient(145deg,#fbf5e9 0%,#f5e8d4 100%);
+  box-shadow:inset 0 0 0 6px rgba(255,255,255,.32),0 18px 48px rgba(74,43,25,.07);
+}
+.wedding-cover-panel::before {
+  content:"囍";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  color:rgba(133,36,34,.035);font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+  font-size:clamp(13rem,22vw,21rem);line-height:1;pointer-events:none;
+}
+.wedding-cover-panel .wedding-hero {
+  position:relative;z-index:1;width:100%;max-width:560px;padding:0;
+}
+.wedding-cover-panel .wedding-guest-introduction { margin-bottom:clamp(20px,3vh,34px); }
+.wedding-cover-panel .wedding-guest-introduction span { color:rgba(105,32,31,.58); }
+.wedding-cover-panel .wedding-guest-introduction strong { color:var(--chinese-red-deep); }
+.wedding-cover-panel .wedding-name {
+  color:var(--chinese-red-deep);font-size:clamp(3.5rem,5.1vw,5.6rem);line-height:.86;text-shadow:none;
+}
+.wedding-cover-panel .wedding-ampersand { color:var(--antique-gold);margin:8px 0 10px;font-size:clamp(2.2rem,3.2vw,3.2rem); }
+.wedding-cover-panel .wedding-hero-divider { margin:clamp(22px,3vh,34px) auto clamp(20px,2.7vh,30px); }
+.wedding-cover-panel .wedding-family-text { color:rgba(105,32,31,.68);font-size:.7rem;letter-spacing:.17em; }
+.wedding-cover-panel .wedding-invitation-text { color:rgba(105,32,31,.66);font-size:clamp(.92rem,1.25vw,1.08rem); }
+.wedding-cover-panel .wedding-future-text { max-width:340px;color:var(--chinese-red-deep);font-size:clamp(1.55rem,2.35vw,2.05rem); }
+.wedding-cover-panel .wedding-open-button {
+  margin-top:clamp(28px,4vh,42px);color:var(--chinese-red-deep);
+  border-color:rgba(184,137,50,.68);
+  background:linear-gradient(180deg,rgba(255,253,247,.94),rgba(239,219,187,.82));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 24px rgba(98,50,25,.10);
+}
+
+@media (max-width:760px) {
+  html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover {
+    display:block;min-height:100vh;min-height:100svh;padding:0;background:#33231d;
+  }
+  .wedding-cover-photo { position:absolute;inset:0;min-height:100%;border:0;border-radius:0;box-shadow:none; }
+  .wedding-cover-photo img { object-position:50% 38%;transform:none; }
+  .wedding-cover-panel {
+    position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;
+    min-height:100%;padding:max(28px,env(safe-area-inset-top)) 24px max(38px,env(safe-area-inset-bottom));
+    border:0;border-radius:0;
+    background:linear-gradient(180deg,rgba(35,23,18,.02) 22%,rgba(35,23,18,.07) 42%,rgba(35,23,18,.42) 62%,rgba(35,23,18,.88) 100%);
+    box-shadow:none;
+  }
+  .wedding-cover-panel::before { display:none; }
+  .wedding-cover-panel .wedding-hero { width:100%;max-width:560px;padding:0 0 10px;color:#fffaf1; }
+  .wedding-cover-panel .wedding-guest-introduction { margin-bottom:18px;animation-delay:.12s; }
+  .wedding-cover-panel .wedding-guest-introduction span,
+  .wedding-cover-panel .wedding-guest-introduction strong {
+    color:rgba(255,250,241,.96);text-shadow:0 2px 16px rgba(0,0,0,.3);
+  }
+  .wedding-cover-panel .wedding-name {
+    color:#fffaf1;font-size:clamp(3.45rem,15.5vw,5rem);line-height:.84;
+    text-shadow:0 3px 22px rgba(0,0,0,.28);
+  }
+  .wedding-cover-panel .wedding-ampersand {
+    color:#e4c17b;font-size:clamp(2.15rem,8vw,3rem);margin:7px 0 9px;
+    text-shadow:0 2px 14px rgba(0,0,0,.24);
+  }
+  .wedding-cover-panel .wedding-hero-divider {
+    margin:20px auto 18px;
+    background:linear-gradient(90deg,transparent,rgba(231,199,135,.92),transparent);
+  }
+  .wedding-cover-panel .wedding-family-text { color:rgba(255,250,241,.84);font-size:.64rem;letter-spacing:.15em;margin-bottom:8px; }
+  .wedding-cover-panel .wedding-invitation-text { color:rgba(255,250,241,.84);font-size:.9rem;line-height:1.55;margin-bottom:4px; }
+  .wedding-cover-panel .wedding-future-text {
+    max-width:320px;color:#fffaf1;font-size:clamp(1.45rem,6.4vw,1.9rem);line-height:1.08;
+    text-shadow:0 2px 16px rgba(0,0,0,.25);
+  }
+  .wedding-cover-panel .wedding-open-button {
+    min-width:190px;margin-top:24px;padding:13px 24px;color:#742a27;
+    border-color:rgba(232,202,148,.86);background:linear-gradient(180deg,#fffaf0,#ecd8b7);
+    box-shadow:0 10px 30px rgba(20,12,9,.22);
+  }
+}
+@media (max-width:380px) {
+  .wedding-cover-panel { padding-left:20px;padding-right:20px; }
+  .wedding-cover-panel .wedding-guest-introduction { margin-bottom:14px; }
+  .wedding-cover-panel .wedding-hero-divider { margin-top:16px;margin-bottom:14px; }
+  .wedding-cover-panel .wedding-open-button { margin-top:18px; }
+}
