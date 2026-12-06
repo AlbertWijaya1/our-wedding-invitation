@@ -125,57 +125,58 @@ preloadInvitationEnvelopeAssets();
 
   function renderWeddingHeroScene(scene) {
     const invitedGuestName = getInvitedGuestName();
+
     app.innerHTML = `
-      <section class="scene wedding-hero-scene">
-        <div class="wedding-hero">
-        ${
-          invitedGuestName
-            ? `
-              <div class="wedding-guest-introduction">
-                <span>Dear</span>
-                <strong>${invitedGuestName},</strong>
-              </div>
-            `
-            : ""
-        }
-          <div class="wedding-names" aria-label="${scene.groomName} and ${scene.brideName}">
-            <span class="wedding-name wedding-name-groom">
-              ${scene.groomName}
-            </span>
+      <section class="scene wedding-hero-scene wedding-photo-cover">
+        <div class="wedding-cover-photo" aria-hidden="true">
+          <picture>
+            <source
+              media="(max-width: 760px)"
+              srcset="images/cover/wedding-cover-mobile.webp"
+              type="image/webp"
+            >
+            <img
+              src="images/cover/wedding-cover-desktop.webp"
+              alt=""
+              fetchpriority="high"
+              decoding="async"
+            >
+          </picture>
+        </div>
 
-            <span class="wedding-ampersand" aria-hidden="true">
-              &amp;
-            </span>
+        <div class="wedding-cover-panel">
+          <div class="wedding-hero">
+            ${invitedGuestName
+              ? `
+                <div class="wedding-guest-introduction">
+                  <span>Dear</span>
+                  <strong>${invitedGuestName},</strong>
+                </div>
+              `
+              : ""}
 
-            <span class="wedding-name wedding-name-bride">
-              ${scene.brideName}
-            </span>
+            <div class="wedding-names" aria-label="${scene.groomName} and ${scene.brideName}">
+              <span class="wedding-name wedding-name-groom">${scene.groomName}</span>
+              <span class="wedding-ampersand" aria-hidden="true">&amp;</span>
+              <span class="wedding-name wedding-name-bride">${scene.brideName}</span>
+            </div>
+
+            <div class="wedding-hero-divider" aria-hidden="true"></div>
+
+            <div class="wedding-invitation-copy">
+              <p class="wedding-family-text">${scene.familyText}</p>
+              <p class="wedding-invitation-text">${scene.invitationText}</p>
+              <p class="wedding-future-text">${scene.futureText}</p>
+            </div>
+
+            <button
+              class="wedding-open-button"
+              id="weddingOpenBtn"
+              type="button"
+            >
+              ${scene.button}
+            </button>
           </div>
-
-          <div class="wedding-hero-divider" aria-hidden="true"></div>
-
-          <div class="wedding-invitation-copy">
-            <p class="wedding-family-text">
-              ${scene.familyText}
-            </p>
-
-            <p class="wedding-invitation-text">
-              ${scene.invitationText}
-            </p>
-
-            <p class="wedding-future-text">
-              ${scene.futureText}
-            </p>
-          </div>
-
-          <button
-            class="wedding-open-button"
-            id="weddingOpenBtn"
-            type="button"
-          >
-            ${scene.button}
-          </button>
-
         </div>
       </section>
     `;
@@ -188,10 +189,6 @@ preloadInvitationEnvelopeAssets();
       openButton.disabled = true;
       openButton.classList.add("is-opening");
 
-      /*
-        Browsers normally require a direct user interaction
-        before audio is allowed to play.
-      */
       unlockExtraAudio();
       startBackgroundMusic();
 
