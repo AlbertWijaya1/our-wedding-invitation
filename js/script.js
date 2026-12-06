@@ -373,25 +373,25 @@ preloadInvitationEnvelopeAssets();
       schedule(() => {
         showOnlyFrame("open");
         envelopeButton.classList.add("has-opened");
-      }, 850);
+      }, 575);
 
       schedule(() => {
         showOnlyFrame("peek");
-      }, 1400);
+      }, 920);
 
       schedule(() => {
         showOnlyFrame("half");
-      }, 1950);
+      }, 1280);
 
       schedule(() => {
         showOnlyFrame("full");
         envelopeButton.classList.add("card-is-full");
-      }, 2500);
+      }, 1580);
 
       schedule(() => {
         sceneContent?.classList.add("is-opening");
         envelopeButton.classList.add("is-transitioning");
-      }, 2700);
+      }, 1720);
 
       schedule(() => {
         invitationReveal.classList.add("is-active");
@@ -399,7 +399,7 @@ preloadInvitationEnvelopeAssets();
           "aria-hidden",
           "false"
         );
-      }, 2900);
+      }, 1850);
       schedule(() => {
         renderStory();
 
@@ -416,7 +416,7 @@ preloadInvitationEnvelopeAssets();
         timers.forEach((timer) => {
           window.clearTimeout(timer);
         });
-      }, 5050);
+      }, 3800);
     });
   }
 
