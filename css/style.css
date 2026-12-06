@@ -8339,3 +8339,44 @@ html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover::after { display:
   .wedding-cover-panel .wedding-hero-divider { margin-top:16px;margin-bottom:14px; }
   .wedding-cover-panel .wedding-open-button { margin-top:18px; }
 }
+
+
+
+/* MOBILE PHOTO COVER — high-contrast ivory typography.
+   More specific Chinese-luxury selectors ensure these light colors win
+   over the general burgundy hero theme rules above. */
+@media (max-width: 760px) {
+  html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover .wedding-cover-panel .wedding-name {
+    color: #fffaf1 !important;
+    text-shadow: 0 2px 18px rgba(20, 12, 9, 0.58), 0 0 2px rgba(20, 12, 9, 0.24) !important;
+  }
+
+  html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover .wedding-cover-panel .wedding-ampersand {
+    color: #f0cf89 !important;
+    text-shadow: 0 2px 14px rgba(20, 12, 9, 0.58) !important;
+  }
+
+  html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover .wedding-cover-panel .wedding-guest-introduction span,
+  html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover .wedding-cover-panel .wedding-guest-introduction strong,
+  html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover .wedding-cover-panel .wedding-family-text,
+  html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover .wedding-cover-panel .wedding-invitation-text,
+  html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover .wedding-cover-panel .wedding-future-text {
+    color: #fffaf1 !important;
+    text-shadow: 0 2px 14px rgba(20, 12, 9, 0.62) !important;
+  }
+
+  html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover .wedding-cover-panel .wedding-hero-divider {
+    background: linear-gradient(90deg, transparent, rgba(240, 207, 137, 0.98), transparent) !important;
+    box-shadow: 0 1px 10px rgba(20, 12, 9, 0.28);
+  }
+
+  html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover .wedding-cover-panel {
+    background: linear-gradient(
+      180deg,
+      rgba(35, 23, 18, 0.04) 18%,
+      rgba(35, 23, 18, 0.13) 40%,
+      rgba(35, 23, 18, 0.58) 64%,
+      rgba(35, 23, 18, 0.93) 100%
+    ) !important;
+  }
+}
