@@ -153,9 +153,9 @@ const scenes = {
         relationship: "The Daughter of",
         parents: "Bakar Tan & Melly",
         image: "images/couple/novia.webp",
-        moveX: -15,
-        moveY: 45,
-        zoom: 2.2
+        moveX: 0,
+        moveY: 20,
+        zoom: 3.0
       }
     ],
 
