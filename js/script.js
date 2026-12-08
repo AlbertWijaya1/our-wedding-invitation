@@ -54,25 +54,128 @@ preloadInvitationEnvelopeAssets();
     });
   }
 
+  // The guest name is trusted only after the private invitation API
+  // validates the secret token. Never read a display name from the URL.
+  const INVITATION_VERIFY_API_URL = "PASTE_YOUR_GUEST_INVITATION_WEB_APP_URL_HERE";
+  const INVITATION_VERIFY_CALLBACK = "window.weddingInvitationVerifyCallback";
+  let verifiedInvitedGuestName = "";
+
   function getInvitedGuestNameRaw() {
-    const params = new URLSearchParams(window.location.search);
-    const guestName = params.get("to");
-
-    if (!guestName) return "";
-
-    return guestName
-      .split("")
-      .filter((character) => {
-        const code = character.charCodeAt(0);
-        return code >= 32 && code !== 127;
-      })
-      .join("")
-      .trim()
-      .slice(0, 80);
+    return verifiedInvitedGuestName;
   }
+
   function getInvitedGuestName() {
     const guestName = getInvitedGuestNameRaw();
     return guestName ? escapeHtml(guestName) : "";
+  }
+
+  function showInvitationGateMessage(title, message, isError = false) {
+    const musicButton = document.getElementById("musicToggle");
+    if (musicButton) musicButton.style.display = "none";
+
+    app.innerHTML = `
+      <section class="scene invitation-access-scene">
+        <div class="invitation-access-card">
+          <span class="invitation-access-kicker">ALBERT &amp; NOVIA</span>
+          <div class="invitation-access-mark" aria-hidden="true">${isError ? "囍" : "✦"}</div>
+          <h1>${title}</h1>
+          <p>${message}</p>
+          ${isError ? '<p class="invitation-access-contact">Please check the link you received or contact Albert &amp; Novia for assistance.</p>' : ""}
+        </div>
+      </section>
+    `;
+  }
+
+  function verifyInvitationToken(token) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const script = document.createElement("script");
+      const timeout = window.setTimeout(() => {
+        finish({ valid: false, unavailable: true });
+      }, 12000);
+
+      function finish(result) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeout);
+        script.remove();
+        try {
+          delete window.weddingInvitationVerifyCallback;
+        } catch (_) {
+          window.weddingInvitationVerifyCallback = undefined;
+        }
+        resolve(result || { valid: false });
+      }
+
+      window.weddingInvitationVerifyCallback = (result) => finish(result);
+      script.onerror = () => finish({ valid: false, unavailable: true });
+
+      const endpoint = new URL(INVITATION_VERIFY_API_URL);
+      endpoint.searchParams.set("action", "verify");
+      endpoint.searchParams.set("token", token);
+      endpoint.searchParams.set("callback", INVITATION_VERIFY_CALLBACK);
+      endpoint.searchParams.set("_", String(Date.now()));
+      script.src = endpoint.toString();
+      document.head.appendChild(script);
+    });
+  }
+
+  async function startInvitationGate() {
+    showInvitationGateMessage(
+      "Checking Your Invitation",
+      "Please wait while we verify your personal invitation link."
+    );
+
+    const params = new URLSearchParams(window.location.search);
+    const token = String(params.get("invite") || "").trim().toLowerCase();
+
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+      showInvitationGateMessage(
+        "Invitation Not Found",
+        "We're sorry, but this invitation link could not be found or is no longer valid.",
+        true
+      );
+      return;
+    }
+
+    if (
+      !INVITATION_VERIFY_API_URL ||
+      INVITATION_VERIFY_API_URL.includes("PASTE_YOUR_GUEST_INVITATION")
+    ) {
+      showInvitationGateMessage(
+        "Invitation Verification Is Being Set Up",
+        "This private invitation link is not ready yet. Please try again later.",
+        true
+      );
+      return;
+    }
+
+    try {
+      const result = await verifyInvitationToken(token);
+      const guestName = String(result && result.guestName || "")
+        .replace(/[\\u0000-\\u001F\\u007F]/g, "")
+        .trim()
+        .slice(0, 80);
+
+      if (!result || result.valid !== true || !guestName) {
+        showInvitationGateMessage(
+          "Invitation Not Found",
+          "We're sorry, but this invitation link could not be found or is no longer valid.",
+          true
+        );
+        return;
+      }
+
+      verifiedInvitedGuestName = guestName;
+      renderScene(currentScene);
+    } catch (error) {
+      console.error("Invitation verification failed:", error);
+      showInvitationGateMessage(
+        "We Couldn't Verify This Invitation",
+        "Please check your internet connection and try opening your invitation link again.",
+        true
+      );
+    }
   }
 
   let currentScene = "arrival";
@@ -3461,7 +3564,7 @@ section.querySelectorAll(".couple-profile-portrait img").forEach((image) => {
   }
 
   setupDustEngine();
-  renderScene(currentScene);
+  startInvitationGate();
 
 
 /* ==========================================
