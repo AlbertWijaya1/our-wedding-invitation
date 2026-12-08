@@ -59,6 +59,7 @@ preloadInvitationEnvelopeAssets();
   const INVITATION_VERIFY_API_URL = "https://script.google.com/macros/s/AKfycbw5-zt0UUQL_g0mzb5p6Bblr4vlx57PJegfm4FJucrtLkhHpzhWsDIih3_iWccewB6GZw/exec";
   const INVITATION_VERIFY_CALLBACK = "window.weddingInvitationVerifyCallback";
   let verifiedInvitedGuestName = "";
+  let verifiedInvitationToken = "";
 
   function getInvitedGuestNameRaw() {
     return verifiedInvitedGuestName;
@@ -167,6 +168,7 @@ preloadInvitationEnvelopeAssets();
       }
 
       verifiedInvitedGuestName = guestName;
+      verifiedInvitationToken = token;
       renderScene(currentScene);
     } catch (error) {
       console.error("Invitation verification failed:", error);
@@ -928,8 +930,9 @@ preloadInvitationEnvelopeAssets();
                     }
 
                     <form class="wedding-rsvp-form" id="weddingRsvpForm" action="${scene.rsvp.scriptUrl}" method="POST" target="weddingRsvpFrame">
+                      <input type="hidden" name="invitationToken" value="${verifiedInvitationToken}">
                       <label for="rsvpGuestName">Your name</label>
-                      <input id="rsvpGuestName" name="guestName" type="text" maxlength="100" required autocomplete="name" value="${invitedGuestName}" placeholder="Enter your name">
+                      <input id="rsvpGuestName" name="guestName" type="text" maxlength="100" required autocomplete="name" value="${invitedGuestName}" placeholder="Enter your name" readonly aria-readonly="true">
 
                       <label for="rsvpMobileNumber">Mobile phone number</label>
                       <input id="rsvpMobileNumber" name="mobileNumber" type="tel" maxlength="25" required autocomplete="tel" placeholder="e.g. 081234567890" pattern="[0-9+()\-\s]{7,25}">
@@ -1013,8 +1016,9 @@ preloadInvitationEnvelopeAssets();
                     <h3>Have You Sent a Gift?</h3>
                     <p class="gift-confirmation-intro">If you have sent us a gift, kindly let us know so we can keep track and thank you personally.</p>
                     <form class="gift-confirmation-form" id="giftConfirmationForm" method="POST" target="giftConfirmationFrame">
+                      <input type="hidden" name="invitationToken" value="${verifiedInvitationToken}">
                       <label for="giftConfirmationName">Name</label>
-                      <input id="giftConfirmationName" name="guestName" type="text" maxlength="80" required autocomplete="name" value="${escapedGiftGuestName}" placeholder="Your name" ${invitedGuestNameRaw ? "readonly" : ""}>
+                      <input id="giftConfirmationName" name="guestName" type="text" maxlength="80" required autocomplete="name" value="${escapedGiftGuestName}" placeholder="Your name" readonly aria-readonly="true">
                       <fieldset class="gift-type-options">
                         <legend>Gift Type</legend>
                         <label class="gift-radio-option"><input type="radio" name="giftType" value="Bank transfer" checked><span>Bank transfer</span></label>
@@ -1064,6 +1068,7 @@ preloadInvitationEnvelopeAssets();
           </p>
 
           <form class="wedding-wishes-form reveal-child delay-3" id="weddingWishesForm" method="POST" target="weddingWishesSubmitFrame">
+            <input type="hidden" name="invitationToken" value="${verifiedInvitationToken}">
             <label for="weddingWishName">Your name</label>
             <input
               id="weddingWishName"
@@ -1074,7 +1079,8 @@ preloadInvitationEnvelopeAssets();
               autocomplete="name"
               value="${escapedGuestName}"
               placeholder="Enter your name"
-              ${invitedGuestName ? "readonly" : ""}
+              readonly
+              aria-readonly="true"
             >
 
             <label for="weddingWishMessage">Your wish for us</label>
