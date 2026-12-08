@@ -56,7 +56,7 @@ preloadInvitationEnvelopeAssets();
 
   // The guest name is trusted only after the private invitation API
   // validates the secret token. Never read a display name from the URL.
-  const INVITATION_VERIFY_API_URL = "PASTE_YOUR_GUEST_INVITATION_WEB_APP_URL_HERE";
+  const INVITATION_VERIFY_API_URL = "https://script.google.com/macros/s/AKfycbw5-zt0UUQL_g0mzb5p6Bblr4vlx57PJegfm4FJucrtLkhHpzhWsDIih3_iWccewB6GZw/exec";
   const INVITATION_VERIFY_CALLBACK = "window.weddingInvitationVerifyCallback";
   let verifiedInvitedGuestName = "";
 
