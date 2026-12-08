@@ -54,7 +54,7 @@ function resolveVerifiedInvitationGuestName_(rawToken) {
   return String(
     sheet.getRange(tokenCell.getRow(), 1).getDisplayValue() || ""
   )
-    .replace(/[\\u0000-\\u001F\\u007F]/g, "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
     .trim()
     .slice(0, MAX_NAME_LENGTH);
 }
