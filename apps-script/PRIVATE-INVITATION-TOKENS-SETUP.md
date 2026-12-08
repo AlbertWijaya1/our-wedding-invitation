@@ -42,7 +42,9 @@ Re-running setup preserves existing valid 22-character tokens. Existing 64-chara
 4. Keep Execute as **Me** and Who has access **Anyone**.
 5. Click **Deploy**. Keep the same `/exec` URL already configured in the website.
 
-Then run `setupInvitationTokens()` from the Apps Script editor. Since the old tokens are 64 characters, the updated setup will regenerate them as 22-character URL-safe tokens. Guest names and row positions are preserved.
+For the first test, do NOT run `setupInvitationTokens()` yet. Add a temporary test guest in the next empty row of column A; the `onEdit` trigger will generate a 22-character token and link for that row. The deployed API temporarily accepts both existing 64-character links and new 22-character links, so the current live website remains usable during testing.
+
+After the website feature branch has been tested and merged into `main`, run `setupInvitationTokens()` once. It preserves existing valid 22-character tokens and replaces all old 64-character test tokens with new 22-character tokens. Guest names and row positions are preserved. Remove the temporary test guest row before the final setup run if you do not intend to invite that guest.
 
 ## 4. Verification endpoint
 
