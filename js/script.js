@@ -127,9 +127,9 @@ preloadInvitationEnvelopeAssets();
     );
 
     const params = new URLSearchParams(window.location.search);
-    const token = String(params.get("invite") || "").trim().toLowerCase();
+    const token = String(params.get("invite") || "").trim();
 
-    if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+    if (!token || !/^[A-Za-z0-9_-]{22}$/.test(token)) {
       showInvitationGateMessage(
         "Invitation Not Found",
         "We're sorry, but this invitation link could not be found or is no longer valid.",
