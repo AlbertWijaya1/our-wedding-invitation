@@ -153,7 +153,7 @@ preloadInvitationEnvelopeAssets();
     try {
       const result = await verifyInvitationToken(token);
       const guestName = String(result && result.guestName || "")
-        .replace(/[\\u0000-\\u001F\\u007F]/g, "")
+        .replace(/[\x00-\x1F\x7F]/g, "")
         .trim()
         .slice(0, 80);
 
