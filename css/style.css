@@ -8389,3 +8389,59 @@ html[data-wedding-theme="chinese-luxury"] .wedding-photo-cover::after { display:
     ) !important;
   }
 }
+
+
+
+/* Private invitation token gate */
+.invitation-access-scene {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 28px 20px;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(255,255,255,.78), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(166,122,65,.018) 0 1px, transparent 1px 5px),
+    linear-gradient(145deg, #fbf5e9 0%, #f1e1c9 100%);
+}
+.invitation-access-card {
+  width: min(100%, 620px);
+  padding: clamp(30px, 6vw, 58px);
+  text-align: center;
+  border: 1px solid rgba(184,137,50,.36);
+  background: rgba(255,252,244,.76);
+  box-shadow: 0 22px 60px rgba(84,51,28,.09), inset 0 0 0 6px rgba(255,255,255,.32);
+}
+.invitation-access-kicker {
+  display: block;
+  margin-bottom: 22px;
+  color: #a17c50;
+  font-size: .68rem;
+  letter-spacing: .24em;
+}
+.invitation-access-mark {
+  margin-bottom: 18px;
+  color: #c39a50;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 2.4rem;
+}
+.invitation-access-card h1 {
+  margin: 0 0 18px;
+  color: #7a2928;
+  font-family: inherit;
+  font-size: clamp(2.2rem, 7vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.invitation-access-card p {
+  max-width: 460px;
+  margin: 0 auto;
+  color: #806750;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+.invitation-access-card .invitation-access-contact {
+  margin-top: 18px;
+  font-size: .88rem;
+  color: #9a8068;
+}
