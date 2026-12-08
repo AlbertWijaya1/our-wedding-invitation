@@ -94,7 +94,12 @@ function doGet(e) {
 
   let payload = { valid: false };
 
-  if (action === "verify" && new RegExp("^[A-Za-z0-9_-]{" + INVITATION_TOKEN_LENGTH + "}$").test(token)) {
+  // Keep existing 64-character hex links working during the migration.
+  // New guest links use the shorter 22-character Base64URL format.
+  const isCurrentToken = new RegExp("^[A-Za-z0-9_-]{" + INVITATION_TOKEN_LENGTH + "}$").test(token);
+  const isLegacyToken = /^[a-f0-9]{64}$/.test(token);
+
+  if (action === "verify" && (isCurrentToken || isLegacyToken)) {
     try {
       const guestName = findGuestNameByToken_(token);
       if (guestName) {
