@@ -24,17 +24,26 @@ The official name from column A is saved. A name submitted or modified in the br
 
 **Do not deploy the strict Apps Script handlers before the website change is live.** The current published website does not yet include the hidden token fields; deploying the strict handlers first would cause existing published forms to fail.
 
-Recommended order:
+### Phase A — before merging
 
-1. Review and test this feature branch locally.
-2. Merge the website PR to `main` and allow GitHub Pages to publish it.
-3. Update the existing RSVP Apps Script project using `RSVP-Submission-Security-Patch.gs`.
-4. Update the existing combined Wedding Wishes + Gift Confirmation Apps Script project using the updated `WeddingWishes.gs` from this branch.
-5. In each Apps Script project, run its authorization helper once from the editor and approve access to the private Guest Invitations spreadsheet.
-6. Update each existing web-app deployment to a **New version**, keeping its current URL and its existing access settings. Both web apps should execute as the owning account.
-7. Test all three forms with a dedicated test invitation before distributing the links widely.
+1. Check out this feature branch in GitHub Desktop.
+2. Test the branch locally with a dedicated test invitation.
+3. Confirm the RSVP, Wedding Wishes and Gift Confirmation name fields are read-only.
+4. Confirm the forms still submit and the existing visual layout is preserved.
 
-Do not create new deployment URLs. The website already points to the existing endpoints.
+During this local test, the currently deployed Apps Script endpoints still use the old handlers. They ignore the new hidden token field, so this phase verifies the website UI and existing form flows only; **it does not yet verify server-side identity protection**.
+5. Review the changes and merge the PR only when the local website behavior is acceptable.
+
+### Phase B — after the website is live
+
+1. Allow GitHub Pages to publish the website changes on `main`.
+2. Update the existing RSVP Apps Script project using `RSVP-Submission-Security-Patch.gs`.
+3. Update the existing combined Wedding Wishes + Gift Confirmation Apps Script project using the updated `WeddingWishes.gs` from this branch.
+4. In each Apps Script project, run its authorization helper once from the editor and approve access to the private Guest Invitations spreadsheet.
+5. Update each existing web-app deployment to a **New version**, keeping its current URL and its existing access settings. Both web apps should execute as the owning account.
+6. Perform the full server-side tests below before distributing the links widely.
+
+Do not create new deployment URLs. The website already points to the existing endpoints. Until Phase B is complete, the forms remain functional but server-side name verification is not yet active.
 
 ## RSVP Apps Script update
 
