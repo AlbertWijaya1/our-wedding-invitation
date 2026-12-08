@@ -1,6 +1,6 @@
 # Private guest invitation tokens
 
-This setup changes guest links from editable name-based URLs to long random invitation tokens.
+This setup changes guest links from editable name-based URLs to short, random 22-character invitation tokens.
 
 ## Important
 
@@ -25,16 +25,26 @@ Keep the spreadsheet's normal sharing settings private.
 
 1. Open the Guest Invitations spreadsheet.
 2. Click **Extensions → Apps Script**.
-3. Replace the contents of `Code.gs` with the complete contents of `apps-script/GuestInvitationTokens.gs` from this branch.
+3. Replace the contents of `Code.gs` with the complete contents of `apps-script/GuestInvitationTokens.gs` from this branch, then Save.
 4. Save.
 5. In the function selector, choose `setupInvitationTokens` and click **Run**.
 6. Approve the requested Google permissions.
 
 This creates one stable token per non-empty guest name, hides column C, and rewrites column B to use `?invite=TOKEN`. The `onEdit` trigger automatically adds tokens and links when new names are entered in column A.
 
-Re-running setup preserves existing valid tokens.
+Re-running setup preserves existing valid 22-character tokens. Existing 64-character test tokens are automatically replaced when setup is run after updating the code.
 
-## 3. Deploy the verification endpoint
+## 3. Update the existing verification deployment
+
+1. In Apps Script, click **Deploy → Manage deployments**.
+2. Select the existing private invitation web-app deployment and click **Edit** (pencil).
+3. For Version, choose **New version**.
+4. Keep Execute as **Me** and Who has access **Anyone**.
+5. Click **Deploy**. Keep the same `/exec` URL already configured in the website.
+
+Then run `setupInvitationTokens()` from the Apps Script editor. Since the old tokens are 64 characters, the updated setup will regenerate them as 22-character URL-safe tokens. Guest names and row positions are preserved.
+
+## 4. Verification endpoint
 
 1. In Apps Script, click **Deploy → New deployment**.
 2. Select **Web app**.
@@ -46,7 +56,7 @@ Re-running setup preserves existing valid tokens.
 
 The endpoint only answers whether one submitted token is valid and, when valid, returns that guest's display name. It does not provide a list endpoint.
 
-## 4. Connect the website
+## 5. Connect the website
 
 In `js/script.js` on this branch, replace:
 
@@ -56,9 +66,11 @@ const INVITATION_VERIFY_API_URL = "PASTE_YOUR_GUEST_INVITATION_WEB_APP_URL_HERE"
 
 with your copied Web app URL, keeping the URL inside the quotation marks. Save and commit the change on this branch.
 
+Tokens are case-sensitive, 22 characters long, and use URL-safe Base64 characters (letters, digits, `_`, and `-`).
+
 The website expects the Apps Script JSONP callback name `window.weddingInvitationVerifyCallback`.
 
-## 5. Test before merging
+## 6. Test before merging
 
 - A link generated in column B should open the correct personalized invitation.
 - Changing the token to a random 64-character value should show **Invitation Not Found**.
