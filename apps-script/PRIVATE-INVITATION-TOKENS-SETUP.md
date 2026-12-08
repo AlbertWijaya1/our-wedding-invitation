@@ -1,0 +1,68 @@
+# Private guest invitation tokens
+
+This setup changes guest links from editable name-based URLs to long random invitation tokens.
+
+## Important
+
+- The guest-list Google Sheet stays private.
+- The existing RSVP / Wedding Wishes / Gift Confirmation spreadsheet and Apps Script are not changed.
+- The website will show the invitation only after the token is validated by the guest-list Apps Script web app.
+- A valid link is a bearer invitation: guests can still forward their full link. Preventing forwarding requires another verification step such as an SMS code.
+
+## 1. Prepare the separate Guest Invitations spreadsheet
+
+The supplied spreadsheet is configured in the script as:
+
+- Spreadsheet ID: `1_MXOfjtbHDG3bGqk4kswpPDZ7rB4SPN7pugLHt1EVyk`
+- Sheet tab: `Sheet1`
+- Column A: `Guest Name`
+- Column B: `Link`
+- Column C: `Invitation Token` (created and hidden by setup)
+
+Keep the spreadsheet's normal sharing settings private.
+
+## 2. Add the Apps Script
+
+1. Open the Guest Invitations spreadsheet.
+2. Click **Extensions → Apps Script**.
+3. Replace the contents of `Code.gs` with the complete contents of `apps-script/GuestInvitationTokens.gs` from this branch.
+4. Save.
+5. In the function selector, choose `setupInvitationTokens` and click **Run**.
+6. Approve the requested Google permissions.
+
+This creates one stable token per non-empty guest name, hides column C, and rewrites column B to use `?invite=TOKEN`. The `onEdit` trigger automatically adds tokens and links when new names are entered in column A.
+
+Re-running setup preserves existing valid tokens.
+
+## 3. Deploy the verification endpoint
+
+1. In Apps Script, click **Deploy → New deployment**.
+2. Select **Web app**.
+3. Description: `Private Wedding Invitation Token Verification`.
+4. Execute as: **Me**.
+5. Who has access: **Anyone**.
+6. Click **Deploy** and authorize if prompted.
+7. Copy the Web app URL ending in `/exec`.
+
+The endpoint only answers whether one submitted token is valid and, when valid, returns that guest's display name. It does not provide a list endpoint.
+
+## 4. Connect the website
+
+In `js/script.js` on this branch, replace:
+
+```js
+const INVITATION_VERIFY_API_URL = "PASTE_YOUR_GUEST_INVITATION_WEB_APP_URL_HERE";
+```
+
+with your copied Web app URL, keeping the URL inside the quotation marks. Save and commit the change on this branch.
+
+The website expects the Apps Script JSONP callback name `window.weddingInvitationVerifyCallback`.
+
+## 5. Test before merging
+
+- A link generated in column B should open the correct personalized invitation.
+- Changing the token to a random 64-character value should show **Invitation Not Found**.
+- Old links using `?to=Guest Name` should no longer work.
+- Confirm that RSVP, Gift Confirmation, and Wedding Wishes continue to work after a valid token is accepted.
+
+Do not distribute the refreshed links until the deployed endpoint and website branch have both been tested.
