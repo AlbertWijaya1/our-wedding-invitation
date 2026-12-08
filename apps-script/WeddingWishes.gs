@@ -19,6 +19,46 @@ const MAX_WISHES_TO_DISPLAY = 50;
 const MAX_NAME_LENGTH = 80;
 const MAX_WISH_LENGTH = 500;
 
+
+/**
+ * Resolve a submitted invitation token against the private Guest Invitations sheet.
+ * Never trust a guest name supplied by the browser.
+ */
+const PRIVATE_INVITATION_LOOKUP_SPREADSHEET_ID = "1_MXOfjtbHDG3bGqk4kswpPDZ7rB4SPN7pugLHt1EVyk";
+const PRIVATE_INVITATION_LOOKUP_SHEET_NAME = "Sheet1";
+
+function authorizePrivateInvitationLookup() {
+  const spreadsheet = SpreadsheetApp.openById(PRIVATE_INVITATION_LOOKUP_SPREADSHEET_ID);
+  const sheet = spreadsheet.getSheetByName(PRIVATE_INVITATION_LOOKUP_SHEET_NAME);
+  if (!sheet) throw new Error('The private Guest Invitations sheet tab "Sheet1" was not found.');
+  Logger.log("Private invitation lookup access is authorized.");
+}
+
+function resolveVerifiedInvitationGuestName_(rawToken) {
+  const token = String(rawToken || "").trim();
+  if (!/^[A-Za-z0-9_-]{22}$/.test(token)) return "";
+
+  const spreadsheet = SpreadsheetApp.openById(PRIVATE_INVITATION_LOOKUP_SPREADSHEET_ID);
+  const sheet = spreadsheet.getSheetByName(PRIVATE_INVITATION_LOOKUP_SHEET_NAME);
+  if (!sheet || sheet.getLastRow() < 2) return "";
+
+  const tokenCell = sheet
+    .getRange(2, 3, sheet.getLastRow() - 1, 1)
+    .createTextFinder(token)
+    .matchCase(true)
+    .matchEntireCell(true)
+    .findNext();
+
+  if (!tokenCell) return "";
+
+  return String(
+    sheet.getRange(tokenCell.getRow(), 1).getDisplayValue() || ""
+  )
+    .replace(/[\\u0000-\\u001F\\u007F]/g, "")
+    .trim()
+    .slice(0, MAX_NAME_LENGTH);
+}
+
 function doGet(e) {
   const callback = String((e && e.parameter && e.parameter.callback) || "");
   const action = String((e && e.parameter && e.parameter.action) || "list");
@@ -72,10 +112,14 @@ function doPost(e) {
       return htmlOutput_("Thank you for sharing your wish.");
     }
 
-    const name = cleanName_(parameters.guestName);
+    const name = resolveVerifiedInvitationGuestName_(parameters.invitationToken);
     const message = cleanMessage_(parameters.message);
 
-    if (!name || !message) {
+    if (!name) {
+      return htmlOutput_("Your invitation could not be verified. Please reopen your personal invitation link and try again.");
+    }
+
+    if (!message) {
       return htmlOutput_("Please provide your name and a wish.");
     }
 
@@ -126,7 +170,7 @@ function handleGiftConfirmation_(parameters) {
     return giftResultOutput_(true, "Thank you.");
   }
 
-  const name = cleanName_(parameters.guestName);
+  const name = resolveVerifiedInvitationGuestName_(parameters.invitationToken);
   const giftType = String(parameters.giftType || "").trim();
   const amountText = String(parameters.amount || "").trim();
   const deliveryDetails = String(parameters.deliveryDetails || "")
