@@ -23,7 +23,7 @@
 const INVITATION_SPREADSHEET_ID = "1_MXOfjtbHDG3bGqk4kswpPDZ7rB4SPN7pugLHt1EVyk";
 const INVITATION_GUEST_SHEET_NAME = "Sheet1";
 const INVITATION_SITE_BASE_URL = "https://albertwijaya1.github.io/our-wedding-invitation/";
-const INVITATION_TOKEN_LENGTH = 64;
+const INVITATION_TOKEN_LENGTH = 22;
 const INVITATION_JSONP_CALLBACK = "window.weddingInvitationVerifyCallback";
 
 const INVITATION_NAME_COLUMN = 1;
@@ -89,12 +89,12 @@ function onEdit(e) {
 function doGet(e) {
   const parameters = (e && e.parameter) || {};
   const action = String(parameters.action || "");
-  const token = String(parameters.token || "").trim().toLowerCase();
+  const token = String(parameters.token || "").trim();
   const callback = String(parameters.callback || "");
 
   let payload = { valid: false };
 
-  if (action === "verify" && new RegExp("^[a-f0-9]{" + INVITATION_TOKEN_LENGTH + "}$").test(token)) {
+  if (action === "verify" && new RegExp("^[A-Za-z0-9_-]{" + INVITATION_TOKEN_LENGTH + "}$").test(token)) {
     try {
       const guestName = findGuestNameByToken_(token);
       if (guestName) {
@@ -135,8 +135,8 @@ function updateInvitationRows_(sheet, startRow, endRow) {
     const guestName = String(row[0] || "").trim();
     if (!guestName) return [""];
 
-    const currentToken = String(existingTokens[index][0] || "").trim().toLowerCase();
-    if (new RegExp("^[a-f0-9]{" + INVITATION_TOKEN_LENGTH + "}$").test(currentToken)) {
+    const currentToken = String(existingTokens[index][0] || "").trim();
+    if (new RegExp("^[A-Za-z0-9_-]{" + INVITATION_TOKEN_LENGTH + "}$").test(currentToken)) {
       return [currentToken];
     }
 
@@ -162,10 +162,16 @@ function updateInvitationRows_(sheet, startRow, endRow) {
  * Two UUIDs provide a long, unpredictable 64-character hexadecimal bearer token.
  */
 function createInvitationToken_() {
-  return (Utilities.getUuid() + Utilities.getUuid())
-    .replace(/-/g, "")
-    .toLowerCase()
-    .slice(0, INVITATION_TOKEN_LENGTH);
+  // A UUID v4 carries about 122 bits of randomness. Encode its 16 bytes
+  // as unpadded Base64URL to produce a compact, URL-safe 22-character token.
+  const uuidHex = Utilities.getUuid().replace(/-/g, "");
+  const bytes = [];
+
+  for (let index = 0; index < uuidHex.length; index += 2) {
+    bytes.push(parseInt(uuidHex.slice(index, index + 2), 16));
+  }
+
+  return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/g, "");
 }
 
 function findGuestNameByToken_(token) {
